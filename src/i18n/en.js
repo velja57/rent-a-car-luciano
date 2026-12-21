@@ -68,6 +68,17 @@ export default {
     callDesktopCopied: 'Copied!',
   },
 
+  // Floating contact icons (bottom right on every page).
+  contactWidget: {
+    label: 'Quick contact',
+    whatsapp: 'Message us on WhatsApp',
+    instagram: 'Open our Instagram profile',
+    viber: 'Message us on Viber',
+    viberTitle: "Viber didn't open?",
+    viberText: 'Add our number in Viber or download the app first.',
+    viberDownload: 'Download Viber',
+  },
+
   specs: {
     category: 'Category',
     year: 'Year',

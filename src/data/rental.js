@@ -8,6 +8,12 @@ export const PHONE_DISPLAY = '060 484 8086';
 export const PHONE_HREF = 'tel:+381604848086';
 // Broj za WhatsApp u međunarodnom formatu bez '+' i vodeće nule.
 export const WHATSAPP_NUMBER = '381604848086';
+// Viber razgovor sa istim brojem. "+" ispred broja mora biti upisan kao %2B.
+export const VIBER_HREF = `viber://chat?number=%2B${WHATSAPP_NUMBER}`;
+// Instagram u plutajućem kontaktu (ContactWidget). Za sada zajednički profil sa
+// Tehničkim pregledom Luciano, isti kao u footeru — ako Rent a Car dobije svoj,
+// menja se samo ovde.
+export const INSTAGRAM_URL = 'https://www.instagram.com/luciano_tehnicki_pregled/';
 
 // Radno vreme (isto kao u footeru): radnim danima 08–16h, po beogradskom vremenu.
 // Koristi se za oznaku "Sada smo dostupni" uz dugme za poziv.

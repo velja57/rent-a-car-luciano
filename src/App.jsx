@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import ContactWidget from './components/ContactWidget';
 import ScrollManager from './components/ScrollManager';
 import I18nProvider from './i18n/I18nProvider';
 import { usePriceList } from './lib/priceList';
@@ -46,6 +47,7 @@ export default function App() {
           </Routes>
         </main>
         <Footer />
+        <ContactWidget />
       </div>
     </I18nProvider>
   );

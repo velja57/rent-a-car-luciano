@@ -68,6 +68,17 @@ export default {
     callDesktopCopied: 'Kopirano!',
   },
 
+  // Plutajuće ikonice za kontakt (dole desno na svakoj stranici).
+  contactWidget: {
+    label: 'Brzi kontakt',
+    whatsapp: 'Piši nam na WhatsApp',
+    instagram: 'Otvori naš Instagram profil',
+    viber: 'Piši nam na Viber',
+    viberTitle: 'Viber se nije otvorio?',
+    viberText: 'Dodaj naš broj u Viber ili prvo preuzmi aplikaciju.',
+    viberDownload: 'Preuzmi Viber',
+  },
+
   specs: {
     category: 'Kategorija',
     year: 'Godište',

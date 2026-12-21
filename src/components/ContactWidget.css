@@ -1,0 +1,271 @@
+/* ---------- Plutajući kontakt: WhatsApp, Instagram, Viber (dole desno) ---------- */
+/* Iznad sadržaja stranice, a ispod headera i mobilnog menija (10) i prozora za
+   rezervaciju (100). Donji razmak je veći od poslednjeg reda footera, pa ikonice
+   na dnu stranice ne prekrivaju "Uslovi najma" i "Politika privatnosti". */
+.contact-widget {
+  --size: 52px;
+  position: fixed;
+  right: calc(24px + env(safe-area-inset-right, 0px));
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  z-index: 9;
+  /* Klik između ikonica prolazi do sadržaja ispod. */
+  pointer-events: none;
+}
+
+.contact-widget__list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Lagano lebdenje: isti ritam, malo pomeren početak, pa se ikonice kreću kao
+   talas, a razmak između njih ostaje ujednačen. */
+.contact-widget__item {
+  animation: contactFloat 4.8s ease-in-out infinite;
+}
+
+.contact-widget__item:nth-child(2) {
+  animation-delay: -0.55s;
+}
+
+.contact-widget__item:nth-child(3) {
+  animation-delay: -1.1s;
+}
+
+@keyframes contactFloat {
+  0%,
+  100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.contact-widget__link {
+  --brand: #25d366;
+  --glow: rgba(37, 211, 102, 0.42);
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  text-decoration: none;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.contact-widget__link--instagram {
+  --brand: #d6249f;
+  --glow: rgba(214, 36, 159, 0.42);
+}
+
+.contact-widget__link--viber {
+  --brand: #7360f2;
+  --glow: rgba(115, 96, 242, 0.45);
+}
+
+.contact-widget__link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+/* Krug koji se povremeno raširi: tri ikonice jedna za drugom, pa pauza. */
+.contact-widget__link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0;
+  pointer-events: none;
+  animation: contactPulse 7s ease-out 2s infinite;
+}
+
+.contact-widget__item:nth-child(2) .contact-widget__link::before {
+  animation-delay: 2.35s;
+}
+
+.contact-widget__item:nth-child(3) .contact-widget__link::before {
+  animation-delay: 2.7s;
+}
+
+@keyframes contactPulse {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.96);
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+/* Znak u boji mreže, u tamnom okviru sajta — izdvaja se i na svetloj mapi. */
+.contact-widget__disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  background: var(--brand);
+  border: 3px solid var(--color-surface-solid);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.contact-widget__link--instagram .contact-widget__disc {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)
+    border-box;
+}
+
+.contact-widget__disc svg {
+  width: 50%;
+  height: 50%;
+}
+
+/* Jača senka u boji mreže, uključuje se providnošću (bez iscrtavanja senke). */
+.contact-widget__disc::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-accent), 0 12px 30px var(--glow);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.contact-widget__tip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 14px);
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-text);
+  background: var(--color-surface-solid);
+  border: 1px solid rgba(212, 162, 78, 0.3);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.contact-widget__link:focus-visible .contact-widget__tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* Samo uz miš: na telefonu bi hover ostao "zalepljen" posle dodira. */
+@media (hover: hover) and (pointer: fine) {
+  .contact-widget__link:hover .contact-widget__disc {
+    transform: scale(1.1);
+  }
+
+  .contact-widget__link:hover .contact-widget__disc::after {
+    opacity: 1;
+  }
+
+  .contact-widget__link:hover .contact-widget__tip {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  /* Ikonice miruju dok je miš na nekoj od njih, da ne beže ispod pokazivača.
+     Sve tri zajedno — inače bi se talas razdesio i razmak postao neujednačen. */
+  .contact-widget__list:hover .contact-widget__item {
+    animation-play-state: paused;
+  }
+}
+
+.contact-widget__link:active .contact-widget__disc {
+  transform: scale(0.96);
+}
+
+/* Poruka kad se Viber ne otvori (izgled deli sa .call-notice iz App.css) */
+.contact-widget .contact-widget__notice {
+  position: absolute;
+  right: calc(100% + 14px);
+  bottom: 0;
+  width: min(280px, calc(100vw - 96px));
+  margin: 0;
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+}
+
+.contact-widget__notice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.contact-widget__notice-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -8px -6px 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.contact-widget__notice-close:hover {
+  color: var(--color-text);
+}
+
+.contact-widget__notice-close:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+.contact-widget__notice-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Bez slobodne margine pored sadržaja: bliže ivici, da što manje ulazi u njega. */
+@media (max-width: 1379px) {
+  .contact-widget {
+    --size: 50px;
+    right: calc(14px + env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-widget {
+    --size: 46px;
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    /* Iznad oba centrirana reda na dnu footera. */
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .contact-widget__list {
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-widget__item,
+  .contact-widget__link::before {
+    animation: none;
+  }
+}
