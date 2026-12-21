@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
+import logo from '../assets/logo-luciano.webp';
 import { PHONE_HREF } from '../data/rental';
 import { useI18n } from '../i18n';
 import { translatePath } from '../i18n/routes';
@@ -92,7 +93,7 @@ export default function Header() {
     >
       <div className="site-header__inner container">
         <Link className="site-header__logo" to={paths.home}>
-          Luciano <span>Rent a Car</span>
+          <img src={logo} alt="Luciano Rent a Car" width="600" height="225" />
         </Link>
         <nav className="site-header__nav" aria-label={t.nav.mainMenu}>
           {links}
