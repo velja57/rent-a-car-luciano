@@ -21,39 +21,28 @@
   align-items: center;
   justify-content: space-between;
   min-height: 82px;
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding-top: 7px;
+  padding-bottom: 7px;
 }
 
-/* Vodoravni logo; u uskom zaglavlju sa punim menijem i na telefonu slika prelazi na
-   uspravnu verziju (iste granice stoje u <source media> u Header.jsx). */
+/* Logo kao na tabli (RENT A CAR, automobil, LUCIANO), iste veličine na svim širinama:
+   68 px + 7 px gore i dole = zaglavlje ostaje 82 px. */
 .site-header__logo {
-  --logo-h: 38px;
+  --logo-h: 68px;
   display: block;
   flex-shrink: 0;
   border-radius: 6px;
 }
 
+/* Logo je 7 px od ivice zaglavlja: okvir fokusa (2 px) na 4 px staje ceo u ekran. */
 .site-header__logo:focus-visible {
-  outline-offset: 6px;
+  outline-offset: 4px;
 }
 
 .site-header__logo img {
   display: block;
   width: auto;
   height: var(--logo-h);
-}
-
-@media (max-width: 1199px) {
-  .site-header__logo {
-    --logo-h: 34px;
-  }
-}
-
-@media (min-width: 861px) and (max-width: 1023px) {
-  .site-header__logo {
-    --logo-h: 57px;
-  }
 }
 
 .site-header__nav {
@@ -280,15 +269,11 @@
   }
 }
 
-/* Telefon: manji logo i kompaktno dugme "Pozovi" sa ikonicom, iste visine kao
-   dugme za meni; logo i dugmad nikad ne prelaze u drugi red i ne dodiruju se. */
+/* Telefon: kompaktno dugme "Pozovi" sa ikonicom, iste visine kao dugme za meni;
+   logo i dugmad nikad ne prelaze u drugi red i ne dodiruju se. */
 @media (max-width: 520px) {
   .site-header__inner {
     gap: 16px;
-  }
-
-  .site-header__logo {
-    --logo-h: clamp(46px, 14vw, 56px);
   }
 
   .site-header__cta {
@@ -926,13 +911,14 @@
   }
 }
 
-/* Završni red: © levo, uslovi najma i politika privatnosti desno */
+/* Završni red: © levo, uslovi najma i politika privatnosti desno. Sve stoji na donjoj ivici
+   logoa, pa su pravni linkovi ispod plutajućih ikonica i kad je strana skrolovana do kraja. */
 .site-footer__bottom {
   margin-top: 32px;
   padding-top: 22px;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px 24px;
   border-top: 1px solid var(--color-border);
@@ -962,13 +948,13 @@
 .site-footer__brand {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px 24px;
 }
 
 .site-footer__brand img {
   width: auto;
-  height: 28px;
+  height: 64px;
 }
 
 .site-footer__copy {
@@ -978,10 +964,6 @@
 
 /* Tablet: © ispod logoa, a pravni linkovi desno, u visini tog reda. */
 @media (max-width: 900px) {
-  .site-footer__bottom {
-    align-items: flex-end;
-  }
-
   .site-footer__brand {
     flex-direction: column;
     align-items: flex-start;

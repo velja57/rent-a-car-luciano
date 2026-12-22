@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import logo from '../assets/logo-luciano.svg';
-import logoStacked from '../assets/logo-luciano-stacked.svg';
 import { PHONE_HREF } from '../data/rental';
 import { useI18n } from '../i18n';
 import { translatePath } from '../i18n/routes';
@@ -94,17 +93,7 @@ export default function Header() {
     >
       <div className="site-header__inner container">
         <Link className="site-header__logo" to={paths.home}>
-          {/* Uspravni logo tamo gde vodoravni ne staje: telefon i uzak prozor sa punim menijem
-              (iste granice su u App.css, .site-header__logo). */}
-          <picture>
-            <source
-              media="(max-width: 520px), (min-width: 861px) and (max-width: 1023px)"
-              srcSet={logoStacked}
-              width="688"
-              height="261"
-            />
-            <img src={logo} alt="Luciano Rent a Car" width="1472" height="189" />
-          </picture>
+          <img src={logo} alt="Luciano Rent a Car" width="688" height="364" />
         </Link>
         <nav className="site-header__nav" aria-label={t.nav.mainMenu}>
           {links}
