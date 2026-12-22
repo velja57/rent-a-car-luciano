@@ -93,7 +93,7 @@ export default function Header() {
     >
       <div className="site-header__inner container">
         <Link className="site-header__logo" to={paths.home}>
-          <img src={logo} alt="Luciano Rent a Car" width="688" height="364" />
+          <img src={logo} alt="Luciano Rent a Car" width="688" height="348" />
         </Link>
         <nav className="site-header__nav" aria-label={t.nav.mainMenu}>
           {links}
