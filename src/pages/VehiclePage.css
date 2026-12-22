@@ -30,11 +30,11 @@
 }
 
 .vehicle-page__crumbs a:hover {
-  color: var(--color-accent);
+  color: var(--color-link);
 }
 
 .vehicle-page__crumbs [aria-current] {
-  color: var(--color-text);
+  color: var(--color-text-strong);
 }
 
 .vehicle-page__top {
@@ -56,14 +56,13 @@
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  background: #07080a;
-  border: 1px solid var(--color-border);
+  background: var(--color-bg-deep);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   touch-action: pan-y;
 }
 
 .vehicle-gallery__stage:focus-visible {
-  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 
@@ -99,26 +98,6 @@
   }
 }
 
-/* HUD uglovi preko galerije */
-.vehicle-gallery__stage::after {
-  --c: rgba(212, 162, 78, 0.85);
-  content: '';
-  position: absolute;
-  inset: 14px;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--c), var(--c)) top left / 20px 1.5px,
-    linear-gradient(var(--c), var(--c)) top left / 1.5px 20px,
-    linear-gradient(var(--c), var(--c)) top right / 20px 1.5px,
-    linear-gradient(var(--c), var(--c)) top right / 1.5px 20px,
-    linear-gradient(var(--c), var(--c)) bottom left / 20px 1.5px,
-    linear-gradient(var(--c), var(--c)) bottom left / 1.5px 20px,
-    linear-gradient(var(--c), var(--c)) bottom right / 20px 1.5px,
-    linear-gradient(var(--c), var(--c)) bottom right / 1.5px 20px;
-  background-repeat: no-repeat;
-}
-
 .vehicle-gallery__nav {
   position: absolute;
   top: 50%;
@@ -127,15 +106,13 @@
   height: 44px;
   display: grid;
   place-items: center;
-  color: var(--color-text);
-  background: rgba(11, 12, 15, 0.6);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--color-text-strong);
+  background: var(--color-chip);
+  border: 1px solid var(--color-border-strong);
   border-radius: 50%;
   cursor: pointer;
   translate: 0 -50%;
-  transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .vehicle-gallery__nav svg {
@@ -144,9 +121,12 @@
 }
 
 .vehicle-gallery__nav:hover {
-  color: var(--color-accent);
+  background: var(--color-accent);
   border-color: var(--color-accent);
-  box-shadow: 0 0 18px rgba(212, 162, 78, 0.3);
+}
+
+.vehicle-gallery__nav:active {
+  background: var(--btn-bg-active);
 }
 
 .vehicle-gallery__nav--prev {
@@ -166,8 +146,9 @@
   font-family: var(--fleet-label-font);
   font-size: 12px;
   letter-spacing: 0.16em;
-  background: rgba(11, 12, 15, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-text-strong);
+  background: var(--color-chip);
+  border: 1px solid var(--color-border-strong);
   border-radius: 999px;
 }
 
@@ -182,12 +163,12 @@
   aspect-ratio: 16 / 10;
   padding: 0;
   overflow: hidden;
-  background: #0d0e12;
+  background: var(--color-bg-deep);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   cursor: pointer;
   opacity: 0.55;
-  transition: opacity 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
 }
 
 .vehicle-gallery__thumb img {
@@ -202,14 +183,8 @@
 
 .vehicle-gallery__thumb--active {
   opacity: 1;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent), 0 0 18px rgba(212, 162, 78, 0.3);
-}
-
-.vehicle-gallery__nav:focus-visible,
-.vehicle-gallery__thumb:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  border-color: var(--brand-sky);
+  box-shadow: 0 0 0 1px var(--brand-sky);
 }
 
 /* ----- Panel sa cenom i rezervacijom ----- */
@@ -220,12 +195,10 @@
   flex-direction: column;
   gap: 16px;
   padding: 28px;
-  background: linear-gradient(180deg, rgba(24, 26, 32, 0.92), rgba(14, 15, 19, 0.95));
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--fleet-line);
+  background: var(--gradient-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg), 0 0 70px rgba(212, 162, 78, 0.07);
+  box-shadow: var(--shadow-lg);
 }
 
 .vehicle-panel .modal__eyebrow {
@@ -257,21 +230,21 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--color-text);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--color-fill);
   border: 1px solid var(--color-border);
   border-radius: 999px;
 }
 
-.vehicle-badge--gold {
+.vehicle-badge--recommended {
   color: var(--color-accent-contrast);
-  background: linear-gradient(100deg, #f5dfae, var(--color-accent));
+  background: linear-gradient(100deg, var(--brand-royal), var(--brand-electric));
   border-color: transparent;
 }
 
 .vehicle-badge--ok {
-  color: var(--fleet-ok);
-  background: var(--fleet-ok-soft);
-  border-color: rgba(111, 211, 155, 0.35);
+  color: var(--color-highlight);
+  background: var(--color-highlight-soft);
+  border-color: var(--color-border-strong);
 }
 
 .vehicle-panel__price {
@@ -301,14 +274,17 @@
   font-size: 40px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-accent);
-  text-shadow: 0 0 26px rgba(212, 162, 78, 0.35);
+  color: var(--color-price);
 }
 
 .vehicle-panel__price-main span,
 .vehicle-panel__price-main s {
   font-size: 16px;
   color: var(--color-text-muted);
+}
+
+.vehicle-panel__price-main s {
+  text-decoration-color: var(--color-signal);
 }
 
 .vehicle-panel__price-sub {
@@ -325,7 +301,7 @@
 }
 
 .vehicle-panel__availability--ready {
-  color: var(--fleet-ok);
+  color: var(--color-success);
 }
 
 .vehicle-panel__availability--busy,
@@ -337,13 +313,6 @@
   width: 100%;
   padding: 15px 22px;
   font-size: 15px;
-}
-
-.vehicle-panel__cta:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }
 
 /* Brza rezervacija bez forme: WhatsApp (gotova poruka) ili poziv */
@@ -367,36 +336,15 @@
 }
 
 .vehicle-quick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 10px 12px;
   font-size: 13.5px;
   font-weight: 700;
   text-align: center;
   text-decoration: none;
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-}
-
-.vehicle-quick:hover {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.vehicle-quick--whatsapp {
-  color: #6fe3a0;
-  border-color: rgba(37, 211, 102, 0.45);
-}
-
-.vehicle-quick--whatsapp:hover {
-  color: #062b16;
-  background: #25d366;
-  border-color: #25d366;
-}
-
-.vehicle-quick:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .vehicle-panel__included {
@@ -419,7 +367,7 @@
   flex-shrink: 0;
   width: 16px;
   height: 16px;
-  color: var(--fleet-ok);
+  color: var(--color-highlight);
 }
 
 /* ----- Sekcije ispod ----- */
@@ -468,22 +416,9 @@
   flex-direction: column;
   gap: 5px;
   padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--color-bg-alt);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-}
-
-/* Zlatni ugao u gornjem levom kutu svake pločice */
-.vehicle-spec::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 12px;
-  height: 12px;
-  border-top: 1.5px solid var(--color-accent);
-  border-left: 1.5px solid var(--color-accent);
-  border-top-left-radius: var(--radius-sm);
 }
 
 .vehicle-spec__label {
@@ -497,6 +432,7 @@
 .vehicle-spec__value {
   font-size: 15px;
   font-weight: 600;
+  color: var(--color-text-strong);
 }
 
 .vehicle-terms {
@@ -511,7 +447,7 @@
   gap: 16px;
   padding-bottom: 10px;
   font-size: 14px;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+  border-bottom: 1px dashed var(--color-line-soft);
 }
 
 .vehicle-terms__row dt {
@@ -530,11 +466,12 @@
   margin-top: 14px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-link);
   text-decoration: none;
 }
 
 .vehicle-terms__more:hover {
+  color: var(--color-link-hover);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

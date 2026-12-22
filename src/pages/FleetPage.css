@@ -16,12 +16,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 28px;
   padding: 24px;
-  background: linear-gradient(180deg, rgba(24, 26, 32, 0.88), rgba(14, 15, 19, 0.92));
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--fleet-line);
+  background: var(--gradient-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md), 0 0 60px rgba(212, 162, 78, 0.06);
+  box-shadow: var(--shadow-md);
 }
 
 .fleet-search__dates {
@@ -41,15 +39,15 @@
 
 .fleet-search__summary strong {
   font-size: 15px;
-  color: var(--color-text);
+  color: var(--color-text-strong);
 }
 
 .fleet-search__badge {
   padding: 4px 10px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--color-accent-contrast);
-  background: var(--color-accent);
+  color: var(--color-highlight);
+  background: var(--color-highlight-soft);
   border-radius: 999px;
 }
 
@@ -58,12 +56,16 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-link);
   background: none;
   border: 0;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+.fleet-search__clear:hover {
+  color: var(--color-link-hover);
 }
 
 .fleet-search__ladder-title {
@@ -73,7 +75,7 @@
 }
 
 .fleet-search__ladder-title strong {
-  color: var(--color-accent);
+  color: var(--color-price);
 }
 
 /* Filteri */
@@ -98,27 +100,28 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--color-text-muted);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--color-fill);
   border: 1px solid var(--color-border);
   border-radius: 999px;
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .fleet-chip:hover {
-  color: var(--color-text);
-  border-color: var(--fleet-line);
+  color: var(--color-text-strong);
+  background: var(--color-fill-strong);
+  border-color: var(--color-border-accent);
 }
 
-.fleet-chip--active {
+.fleet-chip--active,
+.fleet-chip--active:hover {
   color: var(--color-accent-contrast);
   background: var(--color-accent);
   border-color: var(--color-accent);
-  box-shadow: 0 0 18px rgba(212, 162, 78, 0.3);
 }
 
 .fleet-chip--active:hover {
-  color: var(--color-accent-contrast);
+  background: var(--btn-bg-hover);
 }
 
 .fleet-filters__selects {
@@ -146,28 +149,23 @@
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--color-text);
-  background:
-    linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%) right 16px center / 5px 5px no-repeat,
-    linear-gradient(-45deg, transparent 50%, var(--color-text-muted) 50%) right 11px center / 5px 5px no-repeat,
-    var(--color-surface-solid);
-  border: 1px solid var(--color-border);
+  color: var(--color-text-strong);
+  background: var(--select-arrow), var(--color-field);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   appearance: none;
   cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.fleet-select select:hover,
+.fleet-select select:hover {
+  border-color: var(--color-border-accent);
+}
+
 .fleet-select select:focus {
   outline: none;
-  border-color: var(--color-accent);
-}
-
-.fleet-chip:focus-visible,
-.fleet-search__clear:focus-visible,
-.fleet-toggle input:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-highlight-soft);
 }
 
 /* Rezultati */
@@ -185,7 +183,7 @@
 }
 
 .fleet-results strong {
-  color: var(--color-text);
+  color: var(--color-text-strong);
 }
 
 .fleet-results__actions {
@@ -206,14 +204,18 @@
 .fleet-toggle input {
   width: 16px;
   height: 16px;
-  accent-color: var(--color-accent);
+}
+
+.fleet-toggle:hover {
+  color: var(--color-text-strong);
 }
 
 .fleet-empty {
   padding: 60px 20px;
   text-align: center;
   color: var(--color-text-muted);
-  border: 1px dashed var(--color-border);
+  background: var(--color-fill);
+  border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
 }
 
@@ -227,7 +229,7 @@
 .fleet-included {
   margin-top: 64px;
   padding: 26px 28px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--color-bg-alt);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
@@ -238,7 +240,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-eyebrow);
 }
 
 .fleet-included__list {
@@ -261,7 +263,7 @@
 .fleet-included__list svg {
   width: 18px;
   height: 18px;
-  color: var(--fleet-ok);
+  color: var(--color-highlight);
 }
 
 /* Pomoć pri izboru */
@@ -273,8 +275,8 @@
   justify-content: space-between;
   gap: 20px;
   padding: 28px;
-  background: radial-gradient(circle at 0% 0%, rgba(212, 162, 78, 0.14), transparent 55%), var(--color-surface-solid);
-  border: 1px solid var(--fleet-line);
+  background: var(--gradient-panel);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
 }
 
@@ -307,6 +309,21 @@
   width: auto;
   margin: 0;
   text-decoration: none;
+}
+
+/* Laptop: pločice popusta su uske, pa su razmaci i tekst manji da se „Osnovna cena“ ne seče. */
+@media (min-width: 1001px) and (max-width: 1199px) {
+  .fleet-search .discount-ladder__step {
+    padding-inline: 10px;
+  }
+
+  .fleet-search .discount-ladder__days {
+    letter-spacing: 0.04em;
+  }
+
+  .fleet-search .discount-ladder__value {
+    font-size: 15px;
+  }
 }
 
 @media (max-width: 1000px) {

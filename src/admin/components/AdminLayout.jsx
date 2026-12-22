@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
+import mark from '../../assets/logo-luciano-mark.svg';
 
 const ICONS = {
   overview: <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" strokeLinejoin="round" />,
@@ -25,6 +26,17 @@ export function Icon({ name }) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
       {ICONS[name]}
     </svg>
+  );
+}
+
+function Brand({ className = '' }) {
+  return (
+    <span className={`admin-brand ${className}`}>
+      <img src={mark} alt="" width="120" height="77" />
+      <b>
+        Luciano <span>Admin</span>
+      </b>
+    </span>
   );
 }
 
@@ -66,15 +78,11 @@ export default function AdminLayout({ email, onSignOut }) {
         >
           <Icon name="menu" />
         </button>
-        <span className="admin-brand">
-          Luciano <span>Admin</span>
-        </span>
+        <Brand />
       </header>
 
       <aside id="admin-sidebar" className={`admin-sidebar${menuOpen ? ' admin-sidebar--open' : ''}`}>
-        <span className="admin-brand admin-sidebar__brand">
-          Luciano <span>Admin</span>
-        </span>
+        <Brand className="admin-sidebar__brand" />
         <nav className="admin-nav" aria-label="Admin meni">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className="admin-nav__link">

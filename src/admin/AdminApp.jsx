@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
+import logo from '../assets/logo-luciano.svg';
 import { usePriceList } from '../lib/priceList';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
 import AdminLayout from './components/AdminLayout';
@@ -50,6 +51,7 @@ function LoginForm({ onSignedIn }) {
   return (
     <div className="admin-shell">
       <form className="admin-card admin-login" onSubmit={handleSubmit}>
+        <img className="admin-login__logo" src={logo} alt="Luciano Rent a Car" width="1472" height="189" />
         <h1>Admin prijava</h1>
         <label className="admin-field">
           <span>Email</span>

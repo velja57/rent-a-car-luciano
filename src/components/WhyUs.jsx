@@ -5,8 +5,8 @@ import { perkFacts } from '../lib/perks';
 import { formatEur } from '../lib/pricing';
 import PerkIcon from './PerkIcon';
 
-// Boje avatara sa inicijalom, redom po recenziji (Google-ova paleta).
-const avatarColors = ['#f28b82', '#8ab4f8', '#81c995', '#fdd663'];
+// Boje avatara sa inicijalom, redom po recenziji (plave trake iz logoa, src/index.css).
+const avatarColors = ['var(--brand-sky)', 'var(--brand-cyan)', 'var(--brand-white)'];
 
 export default function WhyUs() {
   const { t, lang } = useI18n();

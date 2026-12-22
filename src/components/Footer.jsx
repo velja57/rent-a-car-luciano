@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import logo from '../assets/logo-luciano.svg';
 import { COMPANY } from '../data/company';
 import { PHONE_DISPLAY, PHONE_HREF } from '../data/rental';
 import { useI18n } from '../i18n';
@@ -131,9 +132,13 @@ export default function Footer() {
       </div>
 
       <div className="container site-footer__bottom">
-        <p className="site-footer__copy">
-          © {new Date().getFullYear()} Luciano Rent a Car. {t.footer.rights}
-        </p>
+        <div className="site-footer__brand">
+          {/* Naziv već stoji u tekstu pored, pa je logo ovde samo ukras za čitače ekrana. */}
+          <img src={logo} alt="" width="1472" height="189" loading="lazy" />
+          <p className="site-footer__copy">
+            © {new Date().getFullYear()} Luciano Rent a Car. {t.footer.rights}
+          </p>
+        </div>
         <nav className="site-footer__legal" aria-label={t.footer.legalLabel}>
           <Link to={paths.terms}>{t.footer.terms}</Link>
           <Link to={paths.privacy}>{t.footer.privacy}</Link>

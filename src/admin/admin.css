@@ -1,12 +1,14 @@
-/* Admin panel — iste boje i zaobljenja kao sajt (src/index.css). Ove dodatne
-   boje postoje samo u admin delu (fajl se učitava samo na /admin). */
+/* Admin panel — iste boje, dugmad i zaobljenja kao sajt (src/index.css). Ovde su samo
+   nazivi koje koristi admin (fajl se učitava samo na /admin).
+   Statusi rezervacije se razlikuju i po nijansi i po popunjenosti: potvrđeno je
+   prigušeno plavo, preuzeto puno cijan (vozilo je napolju), završeno mint, otkazano crveno. */
 :root {
-  --admin-info: #8db7ff;
-  --admin-info-soft: rgba(141, 183, 255, 0.14);
-  --admin-success: #7fd1a0;
-  --admin-success-soft: rgba(127, 209, 160, 0.14);
-  --admin-danger-soft: rgba(226, 118, 107, 0.15);
-  --admin-muted-soft: rgba(255, 255, 255, 0.07);
+  --admin-info: var(--brand-cyan);
+  --admin-info-soft: var(--color-highlight-soft);
+  --admin-success: var(--color-success);
+  --admin-success-soft: var(--color-success-soft);
+  --admin-danger-soft: var(--color-danger-soft);
+  --admin-muted-soft: var(--color-fill-strong);
 }
 
 /* ---------- Prijava i poruke ---------- */
@@ -22,8 +24,8 @@
 .admin-card {
   width: 100%;
   max-width: 380px;
-  background: var(--color-surface-solid);
-  border: 1px solid var(--color-border);
+  background: var(--gradient-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   padding: 32px;
   box-shadow: var(--shadow-lg);
@@ -37,6 +39,12 @@
 
 .admin-card .admin-muted {
   margin-bottom: 16px;
+}
+
+.admin-login__logo {
+  width: 220px;
+  height: auto;
+  margin-bottom: 28px;
 }
 
 .admin-login .admin-field {
@@ -70,11 +78,25 @@
   width: 100%;
   font-family: inherit;
   font-size: 14.5px;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+  color: var(--color-text-strong);
+  background: var(--color-field);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   padding: 10px 13px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-field select {
+  padding-right: 34px;
+  background: var(--select-arrow), var(--color-field);
+  appearance: none;
+  cursor: pointer;
+}
+
+.admin-field input:hover,
+.admin-field select:hover,
+.admin-field textarea:hover {
+  border-color: var(--color-border-accent);
 }
 
 .admin-field textarea {
@@ -86,8 +108,8 @@
 .admin-field select:focus,
 .admin-field textarea:focus {
   outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-highlight-soft);
 }
 
 .admin-field small {
@@ -106,6 +128,7 @@
 
 /* ---------- Dugmad i linkovi ---------- */
 
+/* Boje i stanja su u src/index.css, odeljak "Dugmad". */
 .admin-btn {
   display: inline-flex;
   align-items: center;
@@ -117,66 +140,36 @@
   line-height: 1.2;
   padding: 10px 18px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
-}
-
-.admin-btn:hover:not(:disabled) {
-  border-color: var(--color-accent);
-}
-
-.admin-btn:focus-visible,
-.admin-link:focus-visible,
-.admin-chip:focus-visible,
-.admin-sort:focus-visible,
-.admin-nav__link:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.admin-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 .admin-btn--primary {
   width: 100%;
   margin-top: 6px;
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  border-color: transparent;
 }
 
-.admin-btn--accent {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  border-color: transparent;
-}
-
-.admin-btn--accent:hover:not(:disabled) {
-  border-color: transparent;
-  opacity: 0.9;
-}
-
-.admin-btn--danger {
-  border-color: rgba(226, 118, 107, 0.4);
+.admin-btn--danger:not(:disabled) {
   color: var(--color-danger);
+  background: transparent;
+  border-color: var(--color-danger-border);
 }
 
-.admin-btn--danger:hover:not(:disabled) {
+.admin-btn--danger:hover:not(:disabled),
+.admin-btn--danger:active:not(:disabled) {
+  background: var(--color-danger-soft);
   border-color: var(--color-danger);
-  background: rgba(226, 118, 107, 0.1);
 }
 
-.admin-btn--danger-solid {
-  background: var(--color-danger);
-  color: #1b0f0d;
+.admin-btn--danger-solid:not(:disabled) {
+  color: var(--color-accent-contrast);
+  background: var(--color-danger-solid);
   border-color: transparent;
+}
+
+.admin-btn--danger-solid:hover:not(:disabled) {
+  background: var(--color-danger-solid-hover);
 }
 
 .admin-btn--small {
@@ -192,7 +185,7 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-link);
   background: none;
   border: none;
   padding: 0;
@@ -201,7 +194,9 @@
 }
 
 .admin-link:hover {
+  color: var(--color-link-hover);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .admin-back {
@@ -226,7 +221,7 @@
 }
 
 .admin-warning {
-  color: var(--color-accent);
+  color: var(--color-warning);
   font-weight: 600;
 }
 
@@ -239,8 +234,13 @@
 .admin-id {
   font-family: ui-monospace, 'SF Mono', Consolas, monospace;
   font-size: 0.92em;
-  color: var(--color-accent);
+  color: var(--color-link);
   text-decoration: none;
+}
+
+.admin-id:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
 }
 
 .admin-ellipsis {
@@ -271,13 +271,22 @@
 }
 
 .admin-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.01em;
+  color: var(--color-text-strong);
+}
+
+.admin-brand img {
+  width: auto;
+  height: 21px;
 }
 
 .admin-brand span {
-  color: var(--color-accent);
+  color: var(--color-link);
   font-weight: 600;
 }
 
@@ -293,7 +302,7 @@
   flex-direction: column;
   gap: 28px;
   padding: 26px 16px 20px;
-  background: var(--color-surface-solid);
+  background: var(--color-bg-alt);
   border-right: 1px solid var(--color-border);
   overflow-y: auto;
 }
@@ -328,19 +337,23 @@
 }
 
 .admin-nav__link:hover {
-  color: var(--color-text);
-  background: var(--admin-muted-soft);
+  color: var(--color-text-strong);
+  background: var(--color-fill);
 }
 
 .admin-nav__link.active {
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
+  color: var(--color-text-strong);
+  background: var(--color-accent-glow);
+}
+
+.admin-nav__link.active svg {
+  color: var(--color-highlight);
 }
 
 .admin-nav__link--cta {
   margin-top: 10px;
-  border: 1px dashed rgba(212, 162, 78, 0.45);
-  color: var(--color-accent);
+  border: 1px dashed var(--color-border-accent);
+  color: var(--color-link);
 }
 
 .admin-sidebar__foot {
@@ -420,6 +433,12 @@
 .admin-panel__title {
   font-size: 15px;
   font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+/* Cenovnik koristi panel za listu (mali razmak gore), pa naslov ne sme uz samu ivicu. */
+.admin-vehicles > .admin-panel__title {
+  margin-top: 12px;
 }
 
 .admin-grid-2 {
@@ -454,7 +473,7 @@
 }
 
 .admin-stat--link:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-accent);
 }
 
 /* Naslov iznad grupe panela (npr. "Današnje aktivnosti" na kontrolnoj tabli). */
@@ -464,15 +483,15 @@
   margin: 6px 0 -4px;
 }
 
-/* Stanje današnjeg preuzimanja / vraćanja: čeka (zlatno) ili obavljeno (zeleno). */
+/* Stanje današnjeg preuzimanja / vraćanja: čeka (plavo) ili obavljeno (mint). */
 .admin-daystate {
   font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
   white-space: nowrap;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--color-accent-glow);
+  color: var(--color-link);
 }
 
 .admin-daystate--done {
@@ -496,16 +515,14 @@
 }
 
 .admin-late a {
-  color: inherit;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 .admin-stat__value {
   font-size: 30px;
   font-weight: 800;
-  color: var(--color-accent);
+  color: var(--color-price);
+  font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
@@ -535,12 +552,13 @@
 }
 
 .admin-daylist__item:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-accent);
 }
 
 .admin-daylist__time {
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-price);
+  font-variant-numeric: tabular-nums;
   min-width: 44px;
 }
 
@@ -569,7 +587,7 @@
 }
 
 .admin-status-count:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-accent);
 }
 
 .admin-status-count__value {
@@ -589,13 +607,13 @@
 }
 
 .admin-status--confirmed {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--color-accent-glow);
+  color: var(--color-link);
 }
 
 .admin-status--picked_up {
-  background: var(--admin-info-soft);
-  color: var(--admin-info);
+  background: var(--admin-info);
+  color: var(--color-bg);
 }
 
 .admin-status--completed {
@@ -615,8 +633,8 @@
 }
 
 .admin-status--rented {
-  background: var(--admin-info-soft);
-  color: var(--admin-info);
+  background: var(--admin-info);
+  color: var(--color-bg);
 }
 
 .admin-status--no_show {
@@ -653,20 +671,23 @@
   font-weight: 600;
   padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .admin-chip:hover {
-  color: var(--color-text);
+  color: var(--color-text-strong);
+  border-color: var(--color-border-accent);
 }
 
-.admin-chip--on {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+.admin-chip--on,
+.admin-chip--on:hover {
+  border-color: var(--color-border-accent);
+  background: var(--color-accent-glow);
+  color: var(--color-text-strong);
 }
 
 /* ---------- Tabela ---------- */
@@ -737,12 +758,12 @@
 }
 
 .admin-row:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--color-fill);
 }
 
 .admin-row--cancelled,
 .admin-row--no_show {
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 .admin-sort {
@@ -763,8 +784,9 @@
   opacity: 0.5;
 }
 
+.admin-sort:hover,
 .admin-sort--active {
-  color: var(--color-accent);
+  color: var(--color-link);
 }
 
 .admin-sort--active span {
@@ -822,7 +844,7 @@
 }
 
 .admin-dl a {
-  color: var(--color-accent);
+  color: var(--color-link);
 }
 
 .admin-timeline {
@@ -898,7 +920,7 @@
 }
 
 .admin-availability a {
-  color: inherit;
+  color: var(--color-text-strong);
   font-weight: 600;
 }
 
@@ -915,8 +937,16 @@
 
 .admin-availability--busy {
   color: var(--color-danger);
-  background: var(--admin-danger-soft);
-  border-color: transparent;
+  background: var(--color-fill);
+  border-color: var(--color-danger-border);
+}
+
+.admin-availability--busy li {
+  color: var(--color-text);
+}
+
+.admin-availability--busy li::marker {
+  color: var(--color-danger);
 }
 
 .admin-extras {
@@ -946,7 +976,6 @@
 .admin-check input {
   width: 17px;
   height: 17px;
-  accent-color: var(--color-accent);
 }
 
 .admin-check .admin-muted {
@@ -988,7 +1017,7 @@
   text-align: center;
   color: var(--color-text-muted);
   font-size: 14.5px;
-  border: 1px dashed var(--color-border);
+  border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
 }
 
@@ -1007,7 +1036,7 @@
   height: 26px;
   border-radius: 50%;
   border: 3px solid var(--color-border);
-  border-top-color: var(--color-accent);
+  border-top-color: var(--color-highlight);
   animation: admin-spin 0.8s linear infinite;
 }
 
@@ -1027,14 +1056,14 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--color-overlay);
 }
 
 .admin-dialog {
   width: 100%;
   max-width: 420px;
-  background: var(--color-surface-solid);
-  border: 1px solid var(--color-border);
+  background: var(--gradient-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   padding: 26px;
   box-shadow: var(--shadow-lg);
@@ -1064,7 +1093,7 @@
 
 .admin-collected strong {
   font-size: 22px;
-  color: var(--color-accent);
+  color: var(--color-price);
 }
 
 /* Prozor "Vozilo preuzeto": iznos koji se naplaćuje i način plaćanja. */
@@ -1087,7 +1116,7 @@
 
 .admin-pickup__amount strong {
   font-size: 22px;
-  color: var(--color-accent);
+  color: var(--color-price);
 }
 
 .admin-pickup__methods > div {
@@ -1124,15 +1153,29 @@
   gap: 12px;
   padding: 12px 14px 12px 16px;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-solid);
-  border: 1px solid var(--color-border);
-  border-left: 4px solid var(--admin-success);
-  box-shadow: var(--shadow-md);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-success-border);
+  box-shadow: var(--shadow-lg);
   font-size: 14px;
 }
 
+/* Vrsta poruke: mint tačka za uspeh, crvena za grešku. */
+.admin-toast::before {
+  content: '';
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--admin-success);
+}
+
 .admin-toast--error {
-  border-left-color: var(--color-danger);
+  border-color: var(--color-danger-border);
+}
+
+.admin-toast--error::before {
+  background: var(--color-danger);
 }
 
 .admin-toast span {
@@ -1147,6 +1190,10 @@
   color: var(--color-text-muted);
   cursor: pointer;
   padding: 0 2px;
+}
+
+.admin-toast__close:hover {
+  color: var(--color-text-strong);
 }
 
 /* ---------- Kalendar vozila ---------- */
@@ -1166,13 +1213,40 @@
   gap: 8px;
 }
 
+/* Obaveštenje: boja stanja je na ivici i u naslovu, a površina i tekst ostaju u plavoj
+   celini (velika crvena ili narandžasta površina bi je razbila). */
 .admin-alert {
+  --alert-color: var(--color-danger);
+  --alert-border: var(--color-danger-border);
   padding: 14px 16px;
+  border: 1px solid var(--alert-border);
   border-radius: var(--radius-sm);
-  background: var(--admin-danger-soft);
-  color: var(--color-danger);
+  background: var(--color-fill);
+  color: var(--color-text);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.admin-alert > p,
+.admin-alert > strong,
+.admin-alert li::marker {
+  color: var(--alert-color);
+}
+
+.admin-alert > p {
+  font-weight: 600;
+}
+
+.admin-alert a {
+  color: var(--color-text-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+
+.admin-alert a:hover {
+  color: var(--color-link-hover);
+  text-decoration-color: currentColor;
 }
 
 .admin-cal-wrap {
@@ -1290,31 +1364,31 @@
 
 .admin-cal__day--weekend,
 .admin-cal__cell--weekend {
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--color-fill);
 }
 
 .admin-cal__day--today {
-  background: var(--color-accent-soft);
+  background: var(--color-accent-glow);
 }
 
 .admin-cal__day--today strong {
-  color: var(--color-accent);
+  color: var(--color-text-strong);
 }
 
 .admin-cal__cell {
   padding: 0;
   border: none;
-  border-left: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: 1px solid var(--color-line-soft);
   background: transparent;
   cursor: pointer;
 }
 
 .admin-cal__cell--today {
-  background: rgba(212, 162, 78, 0.08);
+  background: var(--color-accent-soft);
 }
 
 .admin-cal__cell:hover:not(:disabled) {
-  background: rgba(212, 162, 78, 0.16);
+  background: var(--color-accent-glow);
 }
 
 .admin-cal__cell:disabled {
@@ -1343,32 +1417,32 @@
 .admin-cal__bar:hover,
 .admin-cal__bar:focus-visible {
   z-index: 2;
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--brand-white);
   outline-offset: 1px;
 }
 
 .admin-cal__bar--confirmed {
-  background: rgba(212, 162, 78, 0.22);
-  border-color: rgba(212, 162, 78, 0.55);
-  color: #f0c77e;
+  background: var(--color-accent-strong);
+  border-color: var(--color-border-accent);
+  color: var(--brand-white);
 }
 
 .admin-cal__bar--picked_up {
-  background: rgba(141, 183, 255, 0.2);
-  border-color: rgba(141, 183, 255, 0.5);
-  color: var(--admin-info);
+  background: var(--admin-info);
+  border-color: var(--admin-info);
+  color: var(--color-bg);
 }
 
 .admin-cal__bar--completed {
-  background: rgba(127, 209, 160, 0.16);
-  border-color: rgba(127, 209, 160, 0.45);
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
   color: var(--admin-success);
 }
 
 .admin-cal__bar--cancelled,
 .admin-cal__bar--no_show {
-  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 6px, transparent 6px 12px);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: repeating-linear-gradient(135deg, var(--color-fill-strong) 0 6px, transparent 6px 12px);
+  border-color: var(--color-border-strong);
   color: var(--color-text-muted);
 }
 
@@ -1391,7 +1465,7 @@
   top: calc(var(--lane) * var(--lane-h) + 6px);
   height: calc(var(--lane-h) - 4px);
   border-radius: 0 6px 6px 0;
-  background: repeating-linear-gradient(135deg, rgba(212, 162, 78, 0.3) 0 4px, transparent 4px 8px);
+  background: repeating-linear-gradient(135deg, var(--color-border-strong) 0 4px, transparent 4px 8px);
   pointer-events: none;
 }
 
@@ -1434,8 +1508,8 @@
 }
 
 .admin-cal__swatch--prep {
-  border-color: rgba(212, 162, 78, 0.4);
-  background: repeating-linear-gradient(135deg, rgba(212, 162, 78, 0.3) 0 4px, transparent 4px 8px);
+  border-color: var(--color-border-strong);
+  background: repeating-linear-gradient(135deg, var(--color-border-strong) 0 4px, transparent 4px 8px);
 }
 
 /* ---------- Vozila ---------- */
@@ -1453,7 +1527,7 @@
   height: 48px;
   object-fit: cover;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--color-fill);
 }
 
 .admin-fleet-car__name {
@@ -1470,7 +1544,7 @@
 }
 
 .admin-fleet-car__name a:hover {
-  color: var(--color-accent);
+  color: var(--color-link);
 }
 
 .admin-vehicle-photo {
@@ -1601,7 +1675,7 @@
 
 .admin-price-calc strong {
   font-size: 17px;
-  color: var(--color-accent);
+  color: var(--color-price);
 }
 
 /* ---------- Analitika ---------- */
@@ -1629,9 +1703,9 @@
 .admin-analytics-filters__period input {
   font-family: inherit;
   font-size: 14px;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+  color: var(--color-text-strong);
+  background: var(--color-field);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
 }
@@ -1645,7 +1719,8 @@
 }
 
 .admin-stat--active {
-  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-color: var(--color-border-accent);
 }
 
 .admin-stats--period {
@@ -1689,8 +1764,8 @@
 }
 
 .admin-alert--warning {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  --alert-color: var(--color-warning);
+  --alert-border: var(--color-warning-border);
 }
 
 /* Preuzeti najmovi bez evidentirane naplate u analitici (ime je link na rezervaciju). */
@@ -1709,10 +1784,7 @@
 }
 
 .admin-unpaid a {
-  color: inherit;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 .admin-total-bar {
@@ -1743,7 +1815,7 @@
 
 /* Traka uz prihod po vozilu. */
 .admin-total-bar {
-  --chart-rental: #b8893a;
+  --chart-rental: var(--brand-electric);
 }
 
 /* ---------- Tablet i telefon ---------- */
@@ -1774,8 +1846,7 @@
     align-items: center;
     gap: 12px;
     padding: 10px 16px;
-    background: rgba(11, 12, 15, 0.92);
-    backdrop-filter: blur(10px);
+    background: var(--color-header-open);
     border-bottom: 1px solid var(--color-border);
   }
 
@@ -1786,6 +1857,11 @@
     border: none;
     color: var(--color-text);
     cursor: pointer;
+  }
+
+  .admin-topbar__menu:hover,
+  .admin-topbar__menu:active {
+    color: var(--color-link);
   }
 
   .admin-topbar__menu svg {
@@ -1817,7 +1893,7 @@
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--color-overlay);
   }
 
   .admin-main {

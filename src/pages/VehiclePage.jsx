@@ -117,7 +117,7 @@ function VehicleDetails({ rawCar }) {
               {car.engine} · {car.power} {t.powerUnit} · {car.transmission} · {car.fuel}
             </p>
             <div className="vehicle-panel__badges">
-              {car.recommended && <span className="vehicle-badge vehicle-badge--gold">{t.common.recommended}</span>}
+              {car.recommended && <span className="vehicle-badge vehicle-badge--recommended">{t.common.recommended}</span>}
               <span className={`vehicle-badge${car.deposit ? '' : ' vehicle-badge--ok'}`}>
                 {car.deposit ? t.common.deposit(depositText) : `✓ ${t.common.noDeposit}`}
               </span>

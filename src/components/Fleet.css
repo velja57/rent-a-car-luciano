@@ -6,11 +6,7 @@
 .airport-section {
   /* Font sitnih natpisa (oznake, nazivi polja) — isti Inter kao ostatak sajta. */
   --fleet-label-font: var(--font-sans);
-  --fleet-line: rgba(212, 162, 78, 0.28);
-  --fleet-glow: rgba(212, 162, 78, 0.45);
   --fleet-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --fleet-ok: #6fd39b;
-  --fleet-ok-soft: rgba(111, 211, 155, 0.12);
 }
 
 .fleet {
@@ -22,29 +18,6 @@
   scroll-margin-top: 84px;
 }
 
-/* Svetleća linija koja klizi po gornjoj ivici sekcije */
-.fleet::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, var(--color-accent) 50%, transparent 100%);
-  background-size: 40% 100%;
-  background-repeat: no-repeat;
-  animation: fleetScan 6s ease-in-out infinite;
-}
-
-@keyframes fleetScan {
-  0% {
-    background-position: -40% 0;
-  }
-  100% {
-    background-position: 140% 0;
-  }
-}
-
 .fleet__bg {
   position: absolute;
   inset: 0;
@@ -52,33 +25,25 @@
   overflow: hidden;
 }
 
-/* Perspektivna mreža "pod" u dnu sekcije */
-.fleet__bg::before {
-  content: '';
-  position: absolute;
-  left: -50%;
-  right: -50%;
-  bottom: -12%;
-  height: 62%;
-  background-image:
-    linear-gradient(var(--fleet-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--fleet-line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  transform: perspective(520px) rotateX(62deg);
-  transform-origin: 50% 100%;
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent 80%);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent 80%);
-  opacity: 0.55;
-  animation: fleetGridFlow 9s linear infinite;
-}
-
-@keyframes fleetGridFlow {
-  to {
-    background-position: 0 64px, 0 0;
+/* Automobil iz logoa nacrtan tankim svetlim linijama, u praznom delu desno od naslova
+   (stranica flote i 404). Desni kraj auta stoji na desnoj ivici sadržaja; na užim
+   ekranima tu nema mesta pored naslova. */
+@media (min-width: 1200px) {
+  .fleet-page .fleet__bg::before,
+  .not-found .fleet__bg::before {
+    --light-car-w: min(59vw, 850px);
+    content: '';
+    position: absolute;
+    top: 82px;
+    right: calc(max(24px, (100% - 1192px) / 2) - 0.18 * var(--light-car-w));
+    width: var(--light-car-w);
+    aspect-ratio: 2520 / 669;
+    background: url('../assets/light-car.svg') center / contain no-repeat;
+    opacity: 0.6;
   }
 }
 
-/* Zlatni sjaj iza naslova */
+/* Plavi sjaj iza naslova */
 .fleet__bg::after {
   content: '';
   position: absolute;
@@ -87,7 +52,7 @@
   width: min(1000px, 140%);
   height: 560px;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(212, 162, 78, 0.15), transparent 65%);
+  background: radial-gradient(ellipse at center, var(--color-accent-glow), transparent 65%);
 }
 
 .fleet__inner {
@@ -109,28 +74,18 @@
   font-size: 12px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--color-accent);
-  background: rgba(212, 162, 78, 0.06);
-  border: 1px solid var(--fleet-line);
+  color: var(--color-eyebrow);
+  background: var(--color-highlight-soft);
+  border: 1px solid var(--color-border-strong);
   border-radius: 999px;
 }
 
+/* Malo crveno svetlo, kao zadnje svetlo na logou */
 .fleet__pulse {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--color-accent);
-  animation: fleetPulse 2.2s ease-out infinite;
-}
-
-@keyframes fleetPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(212, 162, 78, 0.6);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 9px rgba(212, 162, 78, 0);
-  }
+  background: var(--color-signal);
 }
 
 .fleet__title {
@@ -142,10 +97,7 @@
 }
 
 .fleet__title span {
-  background: linear-gradient(100deg, #f5dfae 0%, var(--color-accent) 45%, #8f6628 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-heading-key);
 }
 
 .fleet__subtitle {
@@ -178,7 +130,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(24, 26, 32, 0.94) 0%, rgba(14, 15, 19, 0.97) 100%);
+  background: var(--gradient-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   opacity: 0;
@@ -204,17 +156,15 @@
   z-index: 2;
   pointer-events: none;
   border-radius: inherit;
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(212, 162, 78, 0.11), transparent 45%);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), var(--color-accent-soft), transparent 48%);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
 .fleet-card:hover {
   translate: 0 -4px;
-  border-color: rgba(212, 162, 78, 0.45);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.45),
-    0 0 42px rgba(212, 162, 78, 0.09);
+  border-color: var(--color-border-accent);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .fleet-card:hover::after {
@@ -229,7 +179,7 @@
   overflow: hidden;
   color: inherit;
   text-decoration: none;
-  background: #0d0e12;
+  background: var(--color-bg-deep);
 }
 
 .fleet-card__img {
@@ -258,41 +208,33 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(8, 9, 12, 0.35) 0%, transparent 30%, transparent 60%, rgba(14, 15, 19, 0.92) 100%);
+  background: var(--gradient-photo);
 }
 
-/* HUD uglovi preko slike */
+/* Na prelaz mišem ispod slike se povuče plava linija sa crvenim vrhom (potpis iz logoa). */
 .fleet-card__media::after {
-  --c: rgba(212, 162, 78, 0.9);
   content: '';
   position: absolute;
-  inset: 9px;
+  left: 0;
+  right: 100%;
+  bottom: 0;
   z-index: 1;
+  height: 2px;
   pointer-events: none;
-  background:
-    linear-gradient(var(--c), var(--c)) top left / 14px 1.5px,
-    linear-gradient(var(--c), var(--c)) top left / 1.5px 14px,
-    linear-gradient(var(--c), var(--c)) top right / 14px 1.5px,
-    linear-gradient(var(--c), var(--c)) top right / 1.5px 14px,
-    linear-gradient(var(--c), var(--c)) bottom left / 14px 1.5px,
-    linear-gradient(var(--c), var(--c)) bottom left / 1.5px 14px,
-    linear-gradient(var(--c), var(--c)) bottom right / 14px 1.5px,
-    linear-gradient(var(--c), var(--c)) bottom right / 1.5px 14px;
-  background-repeat: no-repeat;
+  background: var(--line-tail);
   opacity: 0;
-  transform: scale(1.05);
-  transition: opacity 0.3s ease, transform 0.45s var(--fleet-ease);
+  transition: right 0.55s var(--fleet-ease), opacity 0.2s ease;
 }
 
 .fleet-card:hover .fleet-card__media::after,
 .fleet-card__media:focus-visible::after {
+  right: 0;
   opacity: 1;
-  transform: scale(1);
 }
 
 .fleet-card__media:focus-visible {
-  outline: 2px solid var(--color-accent);
   outline-offset: -2px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .fleet-card__category,
@@ -305,11 +247,9 @@
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
-  color: var(--color-text);
-  background: rgba(11, 12, 15, 0.62);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--color-text-strong);
+  background: var(--color-chip);
+  border: 1px solid var(--color-border-strong);
   border-radius: 999px;
 }
 
@@ -328,9 +268,8 @@
   font-size: 11px;
   font-weight: 700;
   color: var(--color-accent-contrast);
-  background: linear-gradient(100deg, #f5dfae, var(--color-accent));
+  background: linear-gradient(100deg, var(--brand-royal), var(--brand-electric));
   border-color: transparent;
-  box-shadow: 0 0 18px rgba(212, 162, 78, 0.35);
 }
 
 .fleet-card__status {
@@ -349,11 +288,16 @@
 }
 
 .fleet-card__status--free {
-  color: var(--fleet-ok);
+  color: var(--color-success);
 }
 
+/* Zauzeto: crvena je samo tačka, a sama kartica je već prigušena. */
 .fleet-card__status--busy {
-  color: var(--color-danger);
+  color: var(--color-text);
+}
+
+.fleet-card__status--busy::before {
+  background: var(--color-signal);
 }
 
 .fleet-card__status--checking {
@@ -370,7 +314,7 @@
 .fleet-card__photos svg {
   width: 14px;
   height: 14px;
-  color: var(--color-accent);
+  color: var(--color-highlight);
 }
 
 .fleet-card--unavailable .fleet-card__img {
@@ -390,7 +334,7 @@
   font-family: var(--fleet-label-font);
   font-size: 11px;
   letter-spacing: 0.2em;
-  color: var(--color-accent);
+  color: var(--color-eyebrow);
 }
 
 .fleet-card__name {
@@ -408,7 +352,7 @@
 }
 
 .fleet-card__name a:hover {
-  color: var(--color-accent);
+  color: var(--color-link);
 }
 
 .fleet-card__engine {
@@ -440,9 +384,9 @@
   width: 30px;
   height: 30px;
   padding: 6px;
-  color: var(--color-accent);
-  background: rgba(212, 162, 78, 0.06);
-  border: 1px solid var(--fleet-line);
+  color: var(--color-highlight);
+  background: var(--color-fill);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
 }
 
@@ -455,9 +399,9 @@
 .fleet-card__spec-label {
   font-family: var(--fleet-label-font);
   font-size: 11px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--color-text-faint);
 }
 
 .fleet-card__spec-value {
@@ -486,7 +430,7 @@
   position: relative;
   height: 6px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--color-fill-strong);
   border-radius: 999px;
 }
 
@@ -497,8 +441,7 @@
   left: 0;
   width: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #8f6628, var(--color-accent) 70%, #f5dfae);
-  box-shadow: 0 0 12px var(--fleet-glow);
+  background: linear-gradient(90deg, var(--brand-royal), var(--brand-electric) 45%, var(--brand-cyan));
   transition: width 1.2s var(--fleet-ease) calc(var(--delay) + 250ms);
 }
 
@@ -507,7 +450,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 5px, rgba(14, 15, 19, 0.75) 5px 7px);
+  background: repeating-linear-gradient(90deg, transparent 0 5px, var(--color-surface-solid) 5px 7px);
 }
 
 .fleet-card--visible .fleet-card__meter-fill {
@@ -550,8 +493,8 @@
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: var(--color-accent-contrast);
-  background: var(--color-accent);
+  color: var(--color-highlight);
+  background: var(--color-highlight-soft);
   border-radius: 999px;
 }
 
@@ -565,8 +508,7 @@
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: var(--color-accent);
-  text-shadow: 0 0 22px rgba(212, 162, 78, 0.35);
+  color: var(--color-price);
 }
 
 .fleet-card__price-unit {
@@ -577,6 +519,7 @@
 .fleet-card__price-old {
   font-size: 15px;
   color: var(--color-text-muted);
+  text-decoration-color: var(--color-signal);
 }
 
 .fleet-card__price-sub {
@@ -592,7 +535,7 @@
 }
 
 .fleet-card__deposit--none {
-  color: var(--fleet-ok);
+  color: var(--color-highlight);
 }
 
 .fleet-card__actions {
@@ -602,6 +545,7 @@
   gap: 10px;
 }
 
+/* Boje i stanja su u index.css, odeljak "Dugmad". */
 .fleet-card__btn {
   position: relative;
   overflow: hidden;
@@ -612,42 +556,15 @@
   font-weight: 600;
   text-align: center;
   text-decoration: none;
-  color: var(--color-text);
-  background: transparent;
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
-}
-
-.fleet-card__btn:hover {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
 }
 
 .fleet-card__btn--primary {
   font-weight: 700;
-  color: var(--color-accent-contrast);
-  background: var(--color-accent);
-  border-color: var(--color-accent);
 }
 
-.fleet-card__btn--primary:hover {
-  background: var(--color-accent);
-  filter: brightness(1.08);
-  box-shadow: 0 8px 24px rgba(212, 162, 78, 0.35);
-}
-
-.fleet-card__btn--primary:disabled {
-  color: var(--color-text-muted);
-  background: transparent;
-  border-color: var(--color-border);
-  filter: none;
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-/* Odsjaj koji prelazi preko dugmeta */
+/* Tih odsjaj koji pređe preko dugmeta, kao svetlo preko laka */
 .fleet-card__btn--primary::after {
   content: '';
   position: absolute;
@@ -655,19 +572,13 @@
   bottom: 0;
   left: -60%;
   width: 40%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.2), transparent);
   transform: skewX(-20deg);
   transition: left 0.6s var(--fleet-ease);
 }
 
 .fleet-card__btn--primary:hover:not(:disabled)::after {
   left: 130%;
-}
-
-.fleet-card__btn:focus-visible,
-.fleet-card__name a:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 /* Izbor datuma (kalendar) ima svoje stilove: DateRangeFields.css */
@@ -690,10 +601,10 @@
   flex-direction: column;
   gap: 3px;
   padding: 12px 14px 14px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--color-fill);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
 /* Traka koja raste sa popustom */
@@ -704,8 +615,8 @@
   bottom: 0;
   height: 3px;
   width: calc(20% + var(--level) * 20%);
-  background: linear-gradient(90deg, #8f6628, var(--color-accent));
-  opacity: 0.6;
+  background: linear-gradient(90deg, var(--brand-royal), var(--brand-electric));
+  opacity: 0.75;
 }
 
 .discount-ladder__days {
@@ -719,26 +630,27 @@
 .discount-ladder__value {
   font-size: 18px;
   font-weight: 800;
-  color: var(--color-text);
+  color: var(--color-text-strong);
 }
 
 .discount-ladder__price {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-price);
 }
 
 .discount-ladder__step--active {
   background: var(--color-accent-soft);
-  border-color: var(--color-accent);
-  box-shadow: 0 0 22px rgba(212, 162, 78, 0.18);
+  border-color: var(--color-border-accent);
 }
 
 .discount-ladder__step--active .discount-ladder__value {
-  color: var(--color-accent);
+  color: var(--color-price);
 }
 
+/* Izabrani period: ista linija, ali sa crvenim vrhom. */
 .discount-ladder__step--active::after {
+  background: var(--line-tail);
   opacity: 1;
 }
 

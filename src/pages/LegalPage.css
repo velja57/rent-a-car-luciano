@@ -2,7 +2,6 @@
 .legal {
   /* Font sitnih natpisa (oznake, nazivi polja) — isti Inter kao ostatak sajta. */
   --fleet-label-font: var(--font-sans);
-  --fleet-line: rgba(212, 162, 78, 0.28);
   position: relative;
   padding: 130px 0 110px;
   background: var(--color-bg);
@@ -71,7 +70,7 @@
 }
 
 .legal__toc a:hover {
-  color: var(--color-accent);
+  color: var(--color-link);
 }
 
 .legal__body {
@@ -96,7 +95,7 @@
 .legal__section li {
   font-size: 15.5px;
   line-height: 1.7;
-  color: #d9dade;
+  color: var(--color-text);
 }
 
 .legal__section p {
@@ -111,14 +110,20 @@
 }
 
 .legal__section li::marker {
-  color: var(--color-accent);
+  color: var(--color-highlight);
 }
 
 .legal__section a,
 .legal__intro a,
 .legal__other a {
-  color: var(--color-accent);
+  color: var(--color-link);
   text-underline-offset: 3px;
+}
+
+.legal__section a:hover,
+.legal__intro a:hover,
+.legal__other a:hover {
+  color: var(--color-link-hover);
 }
 
 .legal__other {

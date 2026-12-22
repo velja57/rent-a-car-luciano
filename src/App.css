@@ -11,7 +11,7 @@
 }
 
 .site-header--scrolled {
-  background: rgba(11, 12, 15, 0.78);
+  background: var(--color-header);
   border-bottom-color: var(--color-border);
   backdrop-filter: blur(14px);
 }
@@ -25,19 +25,35 @@
   padding-bottom: 10px;
 }
 
-/* --logo-h je visina samog znaka. Slika oko njega ima providan rub za sjaj, koji
-   negativna margina poništava, pa je logo poravnat sa sadržajem stranice. */
+/* Vodoravni logo; u uskom zaglavlju sa punim menijem i na telefonu slika prelazi na
+   uspravnu verziju (iste granice stoje u <source media> u Header.jsx). */
 .site-header__logo {
-  --logo-h: 62px;
+  --logo-h: 38px;
   display: block;
   flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.site-header__logo:focus-visible {
+  outline-offset: 6px;
 }
 
 .site-header__logo img {
   display: block;
   width: auto;
-  height: calc(var(--logo-h) * 1.162);
-  margin: calc(var(--logo-h) * -0.081);
+  height: var(--logo-h);
+}
+
+@media (max-width: 1199px) {
+  .site-header__logo {
+    --logo-h: 34px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1023px) {
+  .site-header__logo {
+    --logo-h: 57px;
+  }
 }
 
 .site-header__nav {
@@ -52,22 +68,23 @@
   font-size: 14.5px;
   font-weight: 500;
   transition: color 0.15s ease;
-  padding-bottom: 3px;
+  padding-bottom: 5px;
 }
 
+/* Plava linija sa crvenim vrhom, kao traka i zadnje svetlo na logou. */
 .site-header__nav a::after {
   content: '';
   position: absolute;
   left: 0;
   right: 100%;
   bottom: 0;
-  height: 1.5px;
-  background: var(--color-accent);
+  height: 2px;
+  background: var(--line-tail);
   transition: right 0.25s ease;
 }
 
 .site-header__nav a:hover {
-  color: var(--color-text);
+  color: var(--color-text-strong);
 }
 
 .site-header__nav a:hover::after {
@@ -76,23 +93,14 @@
 
 .site-header__cta {
   text-decoration: none;
-  color: var(--color-accent-contrast);
-  background: var(--color-accent);
   padding: 10px 20px;
   border-radius: var(--radius-sm);
   font-weight: 600;
   font-size: 14px;
-  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-}
-
-.site-header__cta:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 6px 20px rgba(212, 162, 78, 0.3);
-  transform: translateY(-1px);
 }
 
 .site-header__nav a.active {
-  color: var(--color-text);
+  color: var(--color-text-strong);
 }
 
 .site-header__nav a.active::after {
@@ -119,10 +127,17 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--color-border);
+  background: var(--color-fill);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.site-header__menu-btn:hover,
+.site-header__menu-btn:active {
+  background: var(--color-fill-strong);
+  border-color: var(--color-border-accent);
 }
 
 .site-header__menu-btn span {
@@ -171,13 +186,13 @@
 
 .site-header__mobile a.active,
 .site-header__mobile a:hover {
-  color: var(--color-accent);
+  color: var(--color-link);
 }
 
 /* Pozadina menija se pojavljuje odmah (bez prelaza) — inače se stavke menija
    na trenutak vide preko sadržaja stranice. */
 .site-header--menu-open {
-  background: rgba(11, 12, 15, 0.96);
+  background: var(--color-header-open);
   border-bottom-color: var(--color-border);
   backdrop-filter: blur(14px);
   transition-duration: 0s;
@@ -198,7 +213,7 @@
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--color-fill);
   border: 1px solid var(--color-border);
   border-radius: 999px;
 }
@@ -215,18 +230,13 @@
 }
 
 .lang-switch__option:hover {
-  color: var(--color-text);
+  color: var(--color-text-strong);
 }
 
 .lang-switch__option--active,
 .lang-switch__option--active:hover {
   color: var(--color-accent-contrast);
   background: var(--color-accent);
-}
-
-.lang-switch__option:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .site-header__mobile .lang-switch {
@@ -263,12 +273,8 @@
   display: none;
 }
 
-/* Uzak prozor sa punim menijem: malo manji logo i zbijeniji linkovi, da se ne dodiruju. */
+/* Uzak prozor sa punim menijem: zbijeniji linkovi, da se ne dodiruju sa logom. */
 @media (min-width: 861px) and (max-width: 919px) {
-  .site-header__logo {
-    --logo-h: 54px;
-  }
-
   .site-header__nav {
     gap: 24px;
   }
@@ -282,7 +288,7 @@
   }
 
   .site-header__logo {
-    --logo-h: clamp(48px, 14vw, 58px);
+    --logo-h: clamp(46px, 14vw, 56px);
   }
 
   .site-header__cta {
@@ -329,60 +335,37 @@
 }
 
 /* ---------- Dugmad: glavno (car-form__cta) i sporedno (car-form__more) ---------- */
+/* Boje i stanja su u index.css, odeljak "Dugmad". */
 .car-form__cta {
-  border: none;
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
   font-weight: 700;
   font-size: 14.5px;
   padding: 13px 22px;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 0 0 rgba(212, 162, 78, 0);
-}
-
-.car-form__cta:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(212, 162, 78, 0.35);
-}
-
-.car-form__cta:active {
-  transform: translateY(0);
 }
 
 .car-form__more {
   display: block;
   width: 100%;
   margin-top: 12px;
-  background: transparent;
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 12px 22px;
   font-weight: 600;
   font-size: 14px;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.car-form__more:hover {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
 }
 
 /* ---------- Why us ---------- */
 .why-us {
-  background: var(--color-bg);
+  background: var(--color-bg-alt);
   padding: 90px 0;
   border-top: 1px solid var(--color-border);
 }
 
 .why-us__panel {
   padding: 48px 40px 44px;
-  background: radial-gradient(circle at 15% 0%, var(--color-accent-soft), transparent 55%), var(--color-bg);
+  background: radial-gradient(90% 90% at 50% 0%, var(--color-accent-soft), transparent 70%), var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
@@ -395,7 +378,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-eyebrow);
 }
 
 .why-us__title {
@@ -420,7 +403,7 @@
 }
 
 .why-us__card {
-  background: var(--color-surface-solid);
+  background: var(--gradient-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 26px;
@@ -435,13 +418,13 @@
 }
 
 .why-us__card:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-accent);
 }
 
 .why-us__icon {
   width: 26px;
   height: 26px;
-  color: var(--color-accent);
+  color: var(--color-highlight);
   margin-bottom: 14px;
 }
 
@@ -522,7 +505,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: var(--color-surface-solid);
+  background: var(--gradient-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 28px 26px 26px;
@@ -530,7 +513,7 @@
 }
 
 .why-us__testimonial:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-accent);
   transform: translateY(-2px);
 }
 
@@ -561,7 +544,7 @@
   place-items: center;
   font-size: 17px;
   font-weight: 800;
-  color: var(--color-accent-contrast);
+  color: var(--color-bg);
   border-radius: 50%;
 }
 
@@ -574,10 +557,11 @@
 .why-us__testimonial-author {
   font-size: 15px;
   font-weight: 700;
+  color: var(--color-text-strong);
 }
 
 .why-us__testimonial-stars {
-  color: var(--color-accent);
+  color: var(--color-highlight);
   font-size: 17px;
   letter-spacing: 2px;
 }
@@ -598,7 +582,7 @@
 /* ---------- Footer ---------- */
 /* Podnožje počinje mapom; naziv, pravni linkovi i © su u završnom redu na dnu. */
 .site-footer {
-  background: var(--color-surface-solid);
+  background: var(--color-bg-alt);
   border-top: 1px solid var(--color-border);
   padding: 0 0 24px;
 }
@@ -613,7 +597,7 @@
   font-weight: 700;
   white-space: nowrap;
   color: var(--color-text-muted);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--color-fill);
   border: 1px solid var(--color-border);
   border-radius: 999px;
 }
@@ -626,13 +610,13 @@
 }
 
 .site-footer__status--open {
-  color: #6fd39b;
-  background: rgba(111, 211, 155, 0.1);
-  border-color: rgba(111, 211, 155, 0.35);
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  border-color: var(--color-success-border);
 }
 
 .site-footer__status--open i {
-  background: #6fd39b;
+  background: var(--color-success);
   animation: bookingCallPulse 2s ease-out infinite;
 }
 
@@ -715,7 +699,7 @@
   width: 20px;
   height: 20px;
   margin-top: 1px;
-  color: var(--color-accent);
+  color: var(--color-highlight);
 }
 
 .site-footer__panel-contact a {
@@ -724,7 +708,7 @@
 }
 
 .site-footer__panel-contact a:hover {
-  color: var(--color-accent);
+  color: var(--color-link);
 }
 
 .site-footer__panel-head {
@@ -755,6 +739,8 @@
 .site-footer__panel-hours dd {
   margin: 0;
   font-weight: 700;
+  color: var(--color-text-strong);
+  font-variant-numeric: tabular-nums;
 }
 
 .site-footer__directions {
@@ -762,14 +748,16 @@
   align-items: center;
   gap: 6px;
   margin-top: 18px;
-  color: var(--color-accent);
+  color: var(--color-link);
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;
 }
 
 .site-footer__directions:hover {
+  color: var(--color-link-hover);
   text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* Uži ekrani: panel iznad, mapa ispod. */
@@ -844,7 +832,7 @@
   margin-top: 36px;
   padding: 40px 32px;
   text-align: center;
-  background: radial-gradient(circle at 15% 0%, var(--color-accent-soft), transparent 55%), var(--color-bg);
+  background: radial-gradient(90% 90% at 50% 0%, var(--color-accent-soft), transparent 70%), var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
@@ -854,13 +842,14 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-eyebrow);
 }
 
 .site-footer__crosspromo-title {
   margin-top: 10px;
   font-size: 18px;
   font-weight: 800;
+  color: var(--color-heading);
 }
 
 .site-footer__crosspromo-message {
@@ -885,6 +874,11 @@
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  transition: border-color 0.2s ease;
+}
+
+.site-footer__crosspromo-images a:hover {
+  border-color: var(--color-border-accent);
 }
 
 .site-footer__crosspromo-images img {
@@ -910,25 +904,16 @@
   gap: 10px;
   margin-top: 24px;
   padding: 14px 26px;
-  color: var(--color-accent-contrast);
-  background: var(--color-accent);
   font-weight: 700;
   font-size: 15px;
   text-decoration: none;
   border-radius: var(--radius-sm);
-  box-shadow: 0 10px 28px rgba(212, 162, 78, 0.25);
-  transition: filter 0.15s ease, transform 0.15s ease;
 }
 
 .site-footer__crosspromo-cta svg {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-}
-
-.site-footer__crosspromo-cta:hover {
-  filter: brightness(1.07);
-  transform: translateY(-1px);
 }
 
 @media (max-width: 640px) {
@@ -964,12 +949,26 @@
 .site-footer__legal a {
   color: var(--color-text);
   text-decoration: underline;
-  text-decoration-color: var(--color-border);
+  text-decoration-color: var(--color-border-strong);
   text-underline-offset: 4px;
 }
 
 .site-footer__legal a:hover {
-  color: var(--color-accent);
+  color: var(--color-link);
+  text-decoration-color: currentColor;
+}
+
+/* Logo i © levo */
+.site-footer__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.site-footer__brand img {
+  width: auto;
+  height: 28px;
 }
 
 .site-footer__copy {
@@ -977,10 +976,28 @@
   color: var(--color-text-muted);
 }
 
+/* Tablet: © ispod logoa, a pravni linkovi desno, u visini tog reda. */
+@media (max-width: 900px) {
+  .site-footer__bottom {
+    align-items: flex-end;
+  }
+
+  .site-footer__brand {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 @media (max-width: 640px) {
   .site-footer__bottom {
     flex-direction: column;
+    align-items: center;
     text-align: center;
+  }
+
+  .site-footer__brand {
+    align-items: center;
+    gap: 16px;
   }
 
   .site-footer__legal {
@@ -993,7 +1010,7 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(5, 6, 8, 0.72);
+  background: var(--color-overlay);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
@@ -1017,8 +1034,8 @@
   max-width: 540px;
   max-height: 90vh;
   overflow-y: auto;
-  background: var(--color-surface-solid);
-  border: 1px solid var(--color-border);
+  background: var(--gradient-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   padding: 36px;
   box-shadow: var(--shadow-lg);
@@ -1044,12 +1061,12 @@
   height: 36px;
   display: grid;
   place-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
   border-radius: 50%;
   color: var(--color-text-muted);
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .modal__close svg {
@@ -1057,9 +1074,11 @@
   height: 16px;
 }
 
-.modal__close:hover {
-  color: var(--color-text);
-  border-color: var(--color-accent);
+.modal__close:hover,
+.modal__close:active {
+  color: var(--color-text-strong);
+  background: var(--color-accent-soft);
+  border-color: var(--color-border-accent);
 }
 
 .modal__eyebrow {
@@ -1068,7 +1087,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-eyebrow);
   margin-bottom: 10px;
 }
 
@@ -1098,7 +1117,7 @@
   font-weight: 600;
   color: var(--color-text);
   background: var(--color-accent-soft);
-  border: 1px solid rgba(212, 162, 78, 0.35);
+  border: 1px solid var(--color-border-strong);
   border-radius: 999px;
   padding: 6px 13px;
 }
@@ -1140,9 +1159,9 @@
   font-family: inherit;
   font-size: 14.5px;
   font-weight: 500;
-  color: var(--color-text);
-  background: var(--color-surface-solid);
-  border: 1px solid var(--color-border);
+  color: var(--color-text-strong);
+  background: var(--color-field);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   padding: 11px 14px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -1155,23 +1174,25 @@
   font-family: inherit;
   font-size: 14.5px;
   font-weight: 500;
-  color: var(--color-text);
-  background: var(--color-surface-solid);
-  border: 1px solid var(--color-border);
+  color: var(--color-text-strong);
+  background: var(--select-arrow), var(--color-field);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  padding: 11px 14px;
+  padding: 11px 34px 11px 14px;
+  appearance: none;
   cursor: pointer;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .reservation-form__field select:hover,
 .reservation-form__field select:focus {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-accent);
   outline: none;
 }
 
 .reservation-form__field select:focus {
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-highlight-soft);
 }
 
 .reservation-form__note {
@@ -1192,13 +1213,14 @@
 .reservation-form__field textarea:hover,
 .reservation-form__field input:focus,
 .reservation-form__field textarea:focus {
-  border-color: var(--color-accent);
+  border-color: var(--color-border-accent);
   outline: none;
 }
 
 .reservation-form__field input:focus,
 .reservation-form__field textarea:focus {
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-highlight-soft);
 }
 
 .reservation-form__field input::-webkit-calendar-picker-indicator {
@@ -1233,6 +1255,10 @@
   color: var(--color-text-muted);
 }
 
+.reservation-form__availability--available {
+  color: var(--color-success);
+}
+
 .reservation-form__availability--unavailable,
 .reservation-form__availability--error {
   color: var(--color-danger);
@@ -1242,11 +1268,6 @@
   width: 100%;
   margin-top: 6px;
   padding: 14px 22px;
-}
-
-.reservation-form__submit:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* Dodatne usluge i obračun cene u formi za rezervaciju */
@@ -1274,14 +1295,13 @@
 }
 
 .reservation-extras__item + .reservation-extras__item {
-  border-top: 1px dashed rgba(255, 255, 255, 0.07);
+  border-top: 1px dashed var(--color-line-soft);
 }
 
 .reservation-extras__item input {
   flex-shrink: 0;
   width: 16px;
   height: 16px;
-  accent-color: var(--color-accent);
 }
 
 .reservation-extras__label {
@@ -1291,13 +1311,13 @@
 .reservation-extras__price {
   font-weight: 600;
   white-space: nowrap;
-  color: var(--color-accent);
+  color: var(--color-price);
 }
 
 .reservation-summary {
   padding: 16px;
   background: var(--color-accent-soft);
-  border: 1px solid rgba(212, 162, 78, 0.35);
+  border: 1px solid var(--color-border-accent);
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
@@ -1317,8 +1337,8 @@
   font-size: 11.5px;
   font-style: normal;
   font-weight: 800;
-  color: var(--color-accent-contrast);
-  background: var(--color-accent);
+  color: var(--color-highlight);
+  background: var(--color-highlight-soft);
   border-radius: 999px;
 }
 
@@ -1330,13 +1350,14 @@
   padding-top: 10px;
   margin-top: 2px;
   font-weight: 700;
-  border-top: 1px solid rgba(212, 162, 78, 0.35);
+  border-top: 1px solid var(--color-border-strong);
 }
 
 .reservation-summary__total strong {
   font-size: 22px;
   font-weight: 800;
-  color: var(--color-accent);
+  color: var(--color-price);
+  font-variant-numeric: tabular-nums;
 }
 
 .reservation-summary__total small {
@@ -1353,7 +1374,7 @@
 
 .reservation-summary__note--save {
   font-weight: 700;
-  color: #6fd39b;
+  color: var(--color-success);
 }
 
 /* Rezervacija: (1) online forma, (2) WhatsApp, (3) poziv */
@@ -1367,6 +1388,7 @@
 .booking-main-head__title {
   font-size: 17px;
   font-weight: 800;
+  color: var(--color-text-strong);
 }
 
 .booking-main-head__badge {
@@ -1392,13 +1414,6 @@
   margin-top: 20px;
 }
 
-.booking-link:focus-visible,
-.booking-direct__btn:focus-visible,
-.booking-call:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .booking-location {
   display: flex;
   flex-wrap: wrap;
@@ -1406,7 +1421,7 @@
   gap: 4px 10px;
   padding: 11px 14px;
   font-size: 14px;
-  border: 1px dashed var(--color-border);
+  border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-sm);
 }
 
@@ -1426,12 +1441,16 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-accent);
+  color: var(--color-link);
   background: none;
   border: 0;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+.booking-link:hover {
+  color: var(--color-link-hover);
 }
 
 /* Sklopljeni dodaci i napomena — forma ostaje kratka */
@@ -1449,6 +1468,12 @@
   font-weight: 600;
   list-style: none;
   cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease;
+}
+
+.booking-more summary:hover {
+  background: var(--color-fill);
 }
 
 .booking-more summary::-webkit-details-marker {
@@ -1496,8 +1521,12 @@
 }
 
 .reservation-form__legal a {
-  color: var(--color-accent);
+  color: var(--color-link);
   text-underline-offset: 2px;
+}
+
+.reservation-form__legal a:hover {
+  color: var(--color-link-hover);
 }
 
 .booking-trust {
@@ -1521,7 +1550,7 @@
 .booking-trust svg {
   width: 14px;
   height: 14px;
-  color: #6fd39b;
+  color: var(--color-highlight);
 }
 
 .booking-error {
@@ -1573,8 +1602,7 @@
   text-decoration: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease,
-    background 0.15s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
 }
 
 .booking-direct__btn svg {
@@ -1596,25 +1624,33 @@
 
 .booking-direct__btn small {
   font-size: 12.5px;
-  opacity: 0.85;
+  color: var(--color-text-muted);
 }
 
+/* Sporedna opcija u bojama sajta; samo je znak u WhatsApp zelenoj, da se prepozna. */
 .booking-direct__btn--whatsapp {
-  color: #062b16;
-  background: #25d366;
-  border: 1px solid #25d366;
+  color: var(--color-text-strong);
+  background: var(--btn-line-bg);
+  border: 1px solid var(--btn-line-border);
+}
+
+.booking-direct__btn--whatsapp svg {
+  color: #25d366;
 }
 
 .booking-direct__btn--whatsapp:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.3);
+  background: var(--btn-line-bg-hover);
+  border-color: var(--btn-line-border-hover);
+}
+
+.booking-direct__btn--whatsapp:active {
+  background: var(--btn-line-bg-active);
 }
 
 .booking-direct__notice {
   font-size: 13px;
   font-weight: 600;
-  color: #6fd39b;
+  color: var(--color-success);
 }
 
 .booking-direct__question {
@@ -1637,16 +1673,16 @@
   padding: 16px 18px;
   text-decoration: none;
   color: var(--color-text);
-  background: radial-gradient(circle at 100% 0%, rgba(212, 162, 78, 0.16), transparent 60%), var(--color-surface-solid);
-  border: 1px solid rgba(212, 162, 78, 0.45);
+  background: radial-gradient(120% 140% at 100% 0%, var(--color-accent-soft), transparent 62%), var(--color-field);
+  border: 1px solid var(--color-border-accent);
   border-radius: var(--radius-md);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
-.booking-call:hover {
-  border-color: var(--color-accent);
-  box-shadow: 0 8px 24px rgba(212, 162, 78, 0.18);
-  transform: translateY(-1px);
+.booking-call:hover,
+.booking-call:active {
+  background-color: var(--color-surface-raised);
+  border-color: var(--brand-sky);
 }
 
 .booking-call__status {
@@ -1666,21 +1702,21 @@
 }
 
 .booking-call__status--open {
-  color: #6fd39b;
+  color: var(--color-success);
 }
 
 .booking-call__status--open i {
-  background: #6fd39b;
+  background: var(--color-success);
   animation: bookingCallPulse 2s ease-out infinite;
 }
 
 @keyframes bookingCallPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(111, 211, 155, 0.6);
+    box-shadow: 0 0 0 0 var(--color-success-border);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 8px rgba(111, 211, 155, 0);
+    box-shadow: 0 0 0 8px transparent;
   }
 }
 
@@ -1715,13 +1751,15 @@
 .booking-call__text strong {
   font-size: 15px;
   font-weight: 700;
+  color: var(--color-text-strong);
 }
 
 .booking-call__number {
   font-size: 22px;
   font-weight: 800;
   letter-spacing: 0.01em;
-  color: var(--color-accent);
+  color: var(--color-price);
+  font-variant-numeric: tabular-nums;
 }
 
 .booking-call__hint {
@@ -1736,8 +1774,8 @@
   font-size: 13px;
   line-height: 1.5;
   color: var(--color-text-muted);
-  background: var(--color-surface-solid);
-  border: 1px solid rgba(212, 162, 78, 0.3);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
 }
 
@@ -1752,9 +1790,9 @@
   gap: 10px;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
-  background: rgba(212, 162, 78, 0.08);
+  background: var(--color-fill-strong);
   text-decoration: none;
-  color: var(--color-text);
+  color: var(--color-text-strong);
   font-weight: 700;
 }
 
@@ -1763,25 +1801,17 @@
 }
 
 a.call-notice__item:hover {
-  background: rgba(212, 162, 78, 0.16);
-  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-link-hover);
 }
 
 .call-notice__copy {
   padding: 5px 10px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-accent-contrast);
-  background: var(--color-accent);
-  border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
   white-space: nowrap;
-  transition: filter 0.15s ease;
-}
-
-.call-notice__copy:hover {
-  filter: brightness(1.08);
 }
 
 /* U uskom header-u poruka "lebdi" ispod dugmeta umesto da ga gura. */
@@ -1791,7 +1821,7 @@ a.call-notice__item:hover {
   right: 0;
   z-index: 20;
   width: 280px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-lg);
 }
 
 .reservation-success {

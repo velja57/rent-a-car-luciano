@@ -1,25 +1,126 @@
 :root {
-  --color-bg: #0b0c0f;
-  --color-surface: #15171cf2;
-  --color-surface-solid: #15171c;
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-text: #f5f5f3;
-  --color-text-muted: #a3a7af;
-  --color-accent: #d4a24e;
-  --color-accent-soft: #d4a24e26;
-  --color-accent-contrast: #15130b;
-  --color-danger: #e2766b;
+  /* ==================== Identitet Luciano ====================
+     Boje su uzete sa svetleće table: plave trake automobila (rojal, električna,
+     cijan), hladno bela slova i malo crveno zadnje svetlo na gotovo crnoj pozadini.
+     Sve boje sajta i admin panela dolaze odavde: komponente koriste samo ove
+     promenljive. */
 
+  /* ----- 1. Paleta brenda ----- */
+  /* Električna je #326BFF pomerena za nijansu, da beli tekst na dugmetu ima kontrast 4,5:1. */
+  --brand-electric: #316aff;
+  --brand-electric-deep: #1f58f0;
+  --brand-electric-press: #1a4bd6;
+  --brand-royal: #4058e8;
+  --brand-cyan: #42bdeb;
+  --brand-sky: #75a8ff;
+  --brand-white: #f2f7ff;
+  --brand-red: #f04438;
+
+  /* ----- 2. Pozadine, od najdublje do najbliže ----- */
+  --color-bg-deep: #03060e;
+  --color-bg: #050914;
+  --color-bg-alt: #0a1220;
+  --color-field: #0a1322;
+  --color-surface-solid: #101b2d;
+  --color-surface-raised: #16243a;
+  --color-overlay: rgba(3, 6, 14, 0.78);
+  --color-header: rgba(5, 9, 20, 0.94);
+  --color-header-open: rgba(5, 9, 20, 0.97);
+  /* Kartice i paneli: gornja boja je i boja u koju se pretapa fotografija vozila. */
+  --color-surface-top: #111d31;
+  --gradient-surface: linear-gradient(180deg, var(--color-surface-top) 0%, #0b1424 100%);
+  --gradient-photo: linear-gradient(180deg, rgba(5, 9, 20, 0.34), transparent 32%, transparent 66%, var(--color-surface-top));
+  --gradient-panel: radial-gradient(120% 140% at 0% 0%, rgba(49, 106, 255, 0.17), transparent 58%), #0a1220;
+
+  /* ----- 3. Linije i tihi slojevi ----- */
+  --color-border: rgba(117, 168, 255, 0.15);
+  --color-border-strong: rgba(117, 168, 255, 0.3);
+  --color-border-accent: rgba(73, 126, 255, 0.55);
+  --color-line-soft: rgba(117, 168, 255, 0.1);
+  --color-fill: rgba(117, 168, 255, 0.06);
+  --color-fill-strong: rgba(117, 168, 255, 0.12);
+  --color-chip: rgba(5, 9, 20, 0.8);
+
+  /* ----- 4. Tekst ----- */
+  --color-heading: var(--brand-sky);
+  --color-heading-key: var(--brand-white);
+  --color-text-strong: var(--brand-white);
+  --color-text: #d8e6f8;
+  --color-text-muted: #a9bcd5;
+  /* #71849F posvetljena za nijansu, da i sitni natpisi na karticama budu čitljivi. */
+  --color-text-faint: #7b8ea9;
+  --color-link: var(--brand-sky);
+  --color-link-hover: #a8c8ff;
+  --color-price: var(--brand-sky);
+  --color-eyebrow: var(--brand-cyan);
+
+  /* ----- 5. Akcenti i statusi ----- */
+  --color-accent: var(--brand-electric);
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: rgba(49, 106, 255, 0.15);
+  --color-accent-glow: rgba(49, 106, 255, 0.24);
+  --color-accent-strong: rgba(49, 106, 255, 0.38);
+  --color-highlight: var(--brand-cyan);
+  --color-highlight-soft: rgba(66, 189, 235, 0.12);
+  --color-focus: var(--brand-cyan);
+  /* Crveno zadnje svetlo: samo sitni detalji, nikad veće površine. */
+  --color-signal: var(--brand-red);
+  --color-success: #5cddb8;
+  --color-success-soft: rgba(92, 221, 184, 0.12);
+  --color-success-border: rgba(92, 221, 184, 0.36);
+  --color-warning: #ffa35c;
+  --color-warning-border: rgba(255, 163, 92, 0.4);
+  --color-danger: #ff7f76;
+  --color-danger-soft: rgba(240, 68, 56, 0.14);
+  --color-danger-border: rgba(240, 68, 56, 0.48);
+  --color-danger-solid: #c9342a;
+  --color-danger-solid-hover: #b02b22;
+
+  /* ----- 6. Dugmad (primena: odeljak "Dugmad" ispod) ----- */
+  --btn-bg: var(--brand-electric);
+  --btn-bg-hover: var(--brand-electric-deep);
+  --btn-bg-active: var(--brand-electric-press);
+  --btn-text: var(--color-accent-contrast);
+  --btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(49, 106, 255, 0.2);
+  --btn-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 26px rgba(49, 106, 255, 0.42);
+  --btn-line-bg: rgba(49, 106, 255, 0.07);
+  --btn-line-bg-hover: rgba(49, 106, 255, 0.2);
+  --btn-line-bg-active: rgba(49, 106, 255, 0.3);
+  --btn-line-border: rgba(117, 168, 255, 0.36);
+  --btn-line-border-hover: var(--brand-sky);
+  --btn-line-text: var(--brand-sky);
+  --btn-line-text-hover: var(--brand-white);
+  --btn-off-bg: #131f33;
+  --btn-off-border: rgba(117, 168, 255, 0.1);
+  --btn-off-text: var(--color-text-faint);
+
+  /* ----- 7. Potpis iz logoa: plava linija koja se završava crvenim svetlom ----- */
+  --line-tail: linear-gradient(
+    90deg,
+    var(--brand-electric),
+    var(--brand-cyan) calc(100% - 7px),
+    transparent calc(100% - 7px) calc(100% - 5px),
+    var(--brand-red) calc(100% - 5px)
+  );
+
+  /* ----- 8. Oblici i senke ----- */
+  /* Strelica padajućih lista: background: var(--select-arrow), <boja polja>; */
+  --select-arrow:
+    linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%) right 16px center / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--color-text-muted) 50%) right 11px center / 5px 5px no-repeat;
   --radius-lg: 22px;
   --radius-md: 14px;
   --radius-sm: 9px;
 
-  --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 70px rgba(1, 3, 10, 0.62);
+  --shadow-md: 0 10px 30px rgba(1, 3, 10, 0.45);
+  --shadow-card-hover: 0 26px 54px -14px rgba(1, 3, 10, 0.8), 0 14px 34px -10px rgba(49, 106, 255, 0.28);
 
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   color-scheme: dark;
+  accent-color: var(--color-accent);
+  -webkit-tap-highlight-color: rgba(49, 106, 255, 0.18);
 }
 
 * {
@@ -34,6 +135,12 @@ body {
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: #2b4069 var(--color-bg);
+}
+
+::selection {
+  color: var(--brand-white);
+  background: rgba(49, 106, 255, 0.55);
 }
 
 #vozila,
@@ -77,6 +184,16 @@ p {
   margin: 0;
 }
 
+/* Glavni naslovi i naslovi sekcija su plavi; manji naslovi (kartice) hladno beli. */
+h1,
+h2 {
+  color: var(--color-heading);
+}
+
+h3 {
+  color: var(--color-text-strong);
+}
+
 button {
   font-family: inherit;
 }
@@ -86,8 +203,69 @@ img {
   max-width: 100%;
 }
 
-a {
+/* :where() bez težine: dugmad koja su linkovi zadržavaju boju iz odeljka "Dugmad". */
+:where(a) {
   color: inherit;
+}
+
+input,
+textarea {
+  caret-color: var(--brand-cyan);
+}
+
+::placeholder {
+  color: var(--color-text-faint);
+  opacity: 1;
+}
+
+/* Otvorena padajuća lista (crta je pregledač) prati boje sajta. */
+option {
+  color: var(--color-text-strong);
+  background: var(--color-surface-top);
+}
+
+/* Kvačice su iste na sajtu i u adminu: tamno polje sa vidljivom ivicom, izabrana je plava.
+   Veličinu određuje komponenta. */
+:where(input[type='checkbox']) {
+  appearance: none;
+  flex-shrink: 0;
+  display: grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: var(--color-field);
+  border: 1px solid var(--color-text-faint);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+:where(input[type='checkbox']:checked) {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+:where(input[type='checkbox']:checked)::before {
+  content: '';
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--color-accent-contrast);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@media (hover: hover) {
+  :where(input[type='checkbox']:hover, label:hover input[type='checkbox']) {
+    border-color: var(--color-link);
+  }
+}
+
+/* Fokus sa tastature je svuda isti; komponenta može da promeni razmak. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .container {
@@ -95,4 +273,111 @@ a {
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 24px;
+}
+
+/* ---------- Dugmad ---------- */
+/* Boje i stanja svih dugmadi na sajtu i u adminu stoje ovde. Komponente određuju samo
+   veličinu i razmake; :where() ima nultu težinu, pa svaka može da promeni pojedinost.
+   Sporedno dugme: tamno, plava ivica, plav tekst. Glavno: puna električna plava. */
+:where(.car-form__more, .fleet-card__btn, .vehicle-quick, .airport-card__whatsapp, .admin-btn) {
+  color: var(--btn-line-text);
+  background: var(--btn-line-bg);
+  border: 1px solid var(--btn-line-border);
+}
+
+:where(.car-form__cta, .site-header__cta, .site-footer__crosspromo-cta, .call-notice__copy) {
+  border: 0;
+}
+
+:where(
+    .car-form__more,
+    .fleet-card__btn,
+    .vehicle-quick,
+    .airport-card__whatsapp,
+    .admin-btn,
+    .car-form__cta,
+    .site-header__cta,
+    .site-footer__crosspromo-cta,
+    .call-notice__copy
+  ) {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+@media (hover: hover) {
+  :where(.car-form__more, .fleet-card__btn, .vehicle-quick, .airport-card__whatsapp, .admin-btn):where(:hover) {
+    color: var(--btn-line-text-hover);
+    background: var(--btn-line-bg-hover);
+    border-color: var(--btn-line-border-hover);
+  }
+}
+
+:where(.car-form__more, .fleet-card__btn, .vehicle-quick, .airport-card__whatsapp, .admin-btn):where(:active) {
+  color: var(--btn-line-text-hover);
+  background: var(--btn-line-bg-active);
+  border-color: var(--btn-line-border-hover);
+}
+
+:where(
+    .car-form__cta,
+    .site-header__cta,
+    .fleet-card__btn--primary,
+    .site-footer__crosspromo-cta,
+    .call-notice__copy,
+    .admin-btn--primary,
+    .admin-btn--accent
+  ) {
+  color: var(--btn-text);
+  background: var(--btn-bg);
+  border-color: transparent;
+  box-shadow: var(--btn-shadow);
+}
+
+@media (hover: hover) {
+  :where(
+      .car-form__cta,
+      .site-header__cta,
+      .fleet-card__btn--primary,
+      .site-footer__crosspromo-cta,
+      .call-notice__copy,
+      .admin-btn--primary,
+      .admin-btn--accent
+    ):where(:hover) {
+    color: var(--btn-text);
+    background: var(--btn-bg-hover);
+    border-color: transparent;
+    box-shadow: var(--btn-shadow-hover);
+  }
+
+  :where(.car-form__cta, .site-header__cta, .site-footer__crosspromo-cta):where(:hover) {
+    transform: translateY(-1px);
+  }
+}
+
+:where(
+    .car-form__cta,
+    .site-header__cta,
+    .fleet-card__btn--primary,
+    .site-footer__crosspromo-cta,
+    .call-notice__copy,
+    .admin-btn--primary,
+    .admin-btn--accent
+  ):where(:active) {
+  background: var(--btn-bg-active);
+  border-color: transparent;
+  box-shadow: inset 0 2px 6px rgba(1, 3, 10, 0.35);
+  transform: none;
+}
+
+:where(.car-form__cta, .car-form__more, .fleet-card__btn, .call-notice__copy, .admin-btn):where(:disabled) {
+  color: var(--btn-off-text);
+  background: var(--btn-off-bg);
+  border-color: var(--btn-off-border);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
 }

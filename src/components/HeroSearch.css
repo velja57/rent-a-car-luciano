@@ -6,11 +6,7 @@
   padding: 116px 0 72px;
   overflow: visible;
   border-top: 0;
-  background: radial-gradient(1100px 540px at 50% -160px, rgba(212, 162, 78, 0.15), transparent 68%), var(--color-bg);
-}
-
-.hero-search::before {
-  content: none;
+  background: radial-gradient(1100px 560px at 50% -160px, var(--color-accent-glow), transparent 68%), var(--color-bg);
 }
 
 .hero-search__head {
@@ -27,7 +23,7 @@
 }
 
 .hero-search__title span {
-  color: var(--color-accent);
+  color: var(--color-heading-key);
 }
 
 .hero-search__subtitle {
@@ -46,10 +42,10 @@
   align-items: end;
   gap: 14px 12px;
   padding: 16px;
-  background: linear-gradient(180deg, rgba(24, 26, 32, 0.92), rgba(14, 15, 19, 0.95));
-  border: 1px solid var(--fleet-line);
+  background: var(--gradient-surface);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md), 0 0 60px rgba(212, 162, 78, 0.06);
+  box-shadow: var(--shadow-md);
 }
 
 .hero-search__bar .fleet-filters {
@@ -86,7 +82,7 @@
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--color-text-strong);
   background:
     linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%) right 5px center / 5px 5px no-repeat,
     linear-gradient(-45deg, transparent 50%, var(--color-text-muted) 50%) right 0 center / 5px 5px no-repeat;
@@ -101,16 +97,17 @@
 }
 
 .hero-search__time:has(select:disabled):hover {
-  border-color: var(--color-border);
+  border-color: var(--color-border-strong);
 }
 
 .hero-search__time select:disabled {
-  color: var(--color-text-muted);
+  color: var(--color-text-faint);
+  opacity: 1;
   cursor: default;
 }
 
 .hero-search__time:has(select:focus-visible) {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
