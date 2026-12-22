@@ -25,24 +25,16 @@
   padding-bottom: 7px;
 }
 
-/* Logo kao na tabli (RENT A CAR, automobil, LUCIANO):
-   80 px + 7 px gore i dole = zaglavlje od 94 px. */
+/* Logo (RENT A CAR, automobil, LUCIANO) raste ravnomerno sa ekranom, bez skokova:
+   oko 55 px na telefonu, 59 px na tabletu, 64 px od 1300 px naviše. Širina prati visinu.
+   Uvek staje u zaglavlje od 82 px. */
 .site-header__logo {
-  --logo-h: 80px;
+  --logo-h: clamp(54px, 51px + 1vw, 64px);
   display: block;
   flex-shrink: 0;
   border-radius: 6px;
 }
 
-/* Na telefonu sadržaj strane počinje odmah ispod zaglavlja od 82 px, pa logo ostaje 68 px:
-   sa 80 px bi dodirnuo naslov početne strane i strane 404. */
-@media (max-width: 640px) {
-  .site-header__logo {
-    --logo-h: 68px;
-  }
-}
-
-/* Logo je 7 px od ivice zaglavlja: okvir fokusa (2 px) na 4 px staje ceo u ekran. */
 .site-header__logo:focus-visible {
   outline-offset: 4px;
 }
@@ -962,7 +954,7 @@
 
 .site-footer__brand img {
   width: auto;
-  height: 64px;
+  height: 60px;
 }
 
 .site-footer__copy {

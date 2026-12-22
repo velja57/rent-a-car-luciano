@@ -134,7 +134,7 @@ export default function Footer() {
       <div className="container site-footer__bottom">
         <div className="site-footer__brand">
           {/* Naziv već stoji u tekstu pored, pa je logo ovde samo ukras za čitače ekrana. */}
-          <img src={logo} alt="" width="688" height="348" loading="lazy" />
+          <img src={logo} alt="" width="683" height="325" loading="lazy" />
           <p className="site-footer__copy">
             © {new Date().getFullYear()} Luciano Rent a Car. {t.footer.rights}
           </p>

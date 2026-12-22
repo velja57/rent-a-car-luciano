@@ -51,7 +51,7 @@ function LoginForm({ onSignedIn }) {
   return (
     <div className="admin-shell">
       <form className="admin-card admin-login" onSubmit={handleSubmit}>
-        <img className="admin-login__logo" src={logo} alt="Luciano Rent a Car" width="688" height="348" />
+        <img className="admin-login__logo" src={logo} alt="Luciano Rent a Car" width="683" height="325" />
         <h1>Admin prijava</h1>
         <label className="admin-field">
           <span>Email</span>
