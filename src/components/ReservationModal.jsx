@@ -248,7 +248,7 @@ export default function ReservationModal({
   // (2) WhatsApp: kratka gotova poruka sa vozilom, datumima i cenom.
   const openBookingWhatsApp = () => {
     openInNewTab(
-      whatsappUrl(bookingMessage({ t, lang, car, pickup: form.pickupDate, ret: form.returnDate, extraIds })),
+      whatsappUrl(bookingMessage({ t, lang, car, pickup: form.pickupDate, ret: form.returnDate, pickupTime, returnTime, extraIds })),
     );
     setWhatsappOpened(true);
   };

@@ -21,7 +21,8 @@ export function isWorkingNow(now = new Date()) {
     hour < WORKING_HOURS.to
   );
 }
-import { discountPercent, formatDate, formatEur, formatRsd, quote, rentalDays } from './pricing';
+import { discountPercent, formatDate, formatEur, formatRsd, quote } from './pricing';
+import { billableDays } from './rentalTimes';
 
 export function whatsappUrl(text) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -42,10 +43,12 @@ export function priceLine(t, lang, q) {
   });
 }
 
-// Gotova WhatsApp poruka za brzu rezervaciju — vozilo, datumi i cena ako su izabrani.
-export function bookingMessage({ t, lang, car, pickup, ret, extraIds = [] }) {
-  const days = rentalDays(pickup, ret);
-  const dates = days > 0 ? { from: formatDate(pickup, lang), to: formatDate(ret, lang) } : null;
+// Gotova WhatsApp poruka za brzu rezervaciju — vozilo, datumi (i vreme) i cena ako
+// su izabrani. Dani se računaju kao u formi, pa je i cena ista.
+export function bookingMessage({ t, lang, car, pickup, ret, pickupTime = '', returnTime = '', extraIds = [] }) {
+  const days = billableDays(pickup, pickupTime, ret, returnTime);
+  const at = (date, time) => (pickupTime && returnTime ? t.reservation.dateAt(formatDate(date, lang), time) : formatDate(date, lang));
+  const dates = days > 0 ? { from: at(pickup, pickupTime), to: at(ret, returnTime) } : null;
   const price = days > 0 ? priceLine(t, lang, quote(car, days, extraIds)) : null;
   return t.reservation.whatsappBooking(car.name, dates, price);
 }

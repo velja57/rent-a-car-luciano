@@ -332,10 +332,11 @@ export default {
         `Ukupno ${total} (≈ ${rsd})`,
       ].join(' · '),
     // Gotova poruka za rezervaciju preko WhatsApp-a. dates: { from, to } ili null.
+    dateAt: (date, time) => `${date} u ${time}`,
     whatsappBooking: (car, dates, price) =>
       [
         // Srpski datum već završava tačkom ("18.11.2026."), pa tada nema dodatne tačke.
-        `Zdravo! Želim da rezervišem vozilo ${car}${dates ? ` od ${dates.from} do ${dates.to}` : '.'}`,
+        `Zdravo! Želim da rezervišem vozilo ${car}${dates ? ` od ${dates.from} do ${dates.to}` : ''}`.replace(/\.?$/, '.'),
         price && `Iznos: ${price}`,
         'Da li je slobodno?',
       ]

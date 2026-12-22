@@ -18,7 +18,7 @@ export default function FleetRow({ car: rawCar, index, dates, availability, chec
   const { brand, model } = splitName(rawCar);
   const days = dates?.days ?? 0;
   const unavailable = availability === false;
-  const detailsHref = `${paths.vehicle(car.id)}${datesQuery(dates?.pickup, dates?.ret)}`;
+  const detailsHref = `${paths.vehicle(car.id)}${datesQuery(dates)}`;
 
   return (
     <li className={`fleet-row${unavailable ? ' fleet-row--unavailable' : ''}`}>

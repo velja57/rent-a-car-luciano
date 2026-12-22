@@ -42,6 +42,10 @@
   color: var(--color-text-strong);
 }
 
+.fleet-search__note {
+  flex-basis: 100%;
+}
+
 .fleet-search__badge {
   padding: 4px 10px;
   font-size: 12.5px;

@@ -11,7 +11,8 @@ import { DISCOUNT_TIERS, PHONE_DISPLAY, PHONE_HREF } from '../data/rental';
 import { useI18n } from '../i18n';
 import { whatsappUrl } from '../lib/contact';
 import { useCallNotice } from '../lib/useCallNotice';
-import { discountPercent, formatEur, lowestRate, MAX_DISCOUNT_PERCENT, tierFor } from '../lib/pricing';
+import { discountPercent, formatEur, lowestRate, MAX_DISCOUNT_PERCENT, rentalDays, tierFor } from '../lib/pricing';
+import { graceUntil } from '../lib/rentalTimes';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
 import { useAvailability } from '../lib/useAvailability';
 import { ALL_CAR_IDS, useFleetFilters } from '../lib/useFleetFilters';
@@ -29,11 +30,11 @@ export default function FleetPage() {
   usePageMeta(t.meta.fleetTitle, t.meta.fleetDescription(fleet.length, formatEur(minPrice, lang), MAX_DISCOUNT_PERCENT));
   const { showCallNotice, handleCallClick, handleMouseLeave } = useCallNotice();
 
-  const { pickup, ret, days, setDates } = useRentalDates();
+  const { pickup, ret, pickupTime, returnTime, days, setDates } = useRentalDates();
   // Posle nove rezervacije dostupnost se proverava ponovo.
   const [bookings, setBookings] = useState(0);
   const onBooked = useCallback(() => setBookings((n) => n + 1), []);
-  const availability = useAvailability(ALL_CAR_IDS, pickup, ret, '', '', bookings);
+  const availability = useAvailability(ALL_CAR_IDS, pickup, ret, pickupTime, returnTime, bookings);
   const filters = useFleetFilters(availability);
   const { onlyFree, availabilityReady, setParam, resetFilters, isFree, visible, filtersActive } = filters;
   const [reservationCar, setReservationCar] = useState(null);
@@ -90,6 +91,9 @@ export default function FleetPage() {
                   {f.clearDates}
                 </button>
               )}
+              {days > rentalDays(pickup, ret) && (
+                <p className="fleet-search__note">{t.reservation.extraDay(graceUntil(pickupTime))}</p>
+              )}
             </div>
           </div>
           <div className="fleet-search__ladder">
@@ -138,7 +142,7 @@ export default function FleetPage() {
                 key={car.id}
                 car={car}
                 index={i}
-                dates={{ pickup, ret, days }}
+                dates={{ pickup, ret, pickupTime, returnTime, days }}
                 availability={availabilityReady ? availability.byId[car.id] : undefined}
                 checking={availability.status === 'checking'}
                 onReserve={openReservation}
@@ -196,6 +200,8 @@ export default function FleetPage() {
           triggerRef={triggerRef}
           initialPickup={pickup}
           initialReturn={ret}
+          initialPickupTime={pickupTime}
+          initialReturnTime={returnTime}
         />
       )}
     </div>

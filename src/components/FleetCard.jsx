@@ -44,7 +44,7 @@ export default function FleetCard({ car: rawCar, index, total, dates, availabili
 
   const days = dates?.days ?? 0;
   const unavailable = availability === false;
-  const detailsHref = `${paths.vehicle(car.id)}${datesQuery(dates?.pickup, dates?.ret)}`;
+  const detailsHref = `${paths.vehicle(car.id)}${datesQuery(dates)}`;
 
   return (
     <li

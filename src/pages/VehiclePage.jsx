@@ -12,7 +12,8 @@ import { PHONE_DISPLAY, PHONE_HREF } from '../data/rental';
 import { useI18n } from '../i18n';
 import { bookingMessage, whatsappUrl } from '../lib/contact';
 import { useCallNotice } from '../lib/useCallNotice';
-import { formatEur, formatNumber, formatRsd, lowestRate, MAX_DISCOUNT_PERCENT, quote, tierLabel } from '../lib/pricing';
+import { formatEur, formatNumber, formatRsd, lowestRate, MAX_DISCOUNT_PERCENT, quote, rentalDays, tierLabel } from '../lib/pricing';
+import { graceUntil } from '../lib/rentalTimes';
 import { useAvailability } from '../lib/useAvailability';
 import { useBookedDates } from '../lib/useBookedDates';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -50,11 +51,11 @@ function VehicleDetails({ rawCar }) {
   usePageMeta(t.meta.vehicleTitle(car.name), t.meta.vehicleDescription(car, formatEur(lowestRate(car), lang)));
   const { showCallNotice, handleCallClick, handleMouseLeave } = useCallNotice();
 
-  const { pickup, ret, days, setDates } = useRentalDates();
+  const { pickup, ret, pickupTime, returnTime, days, setDates } = useRentalDates();
   // Posle nove rezervacije dostupnost i zauzeti dani u kalendaru se učitavaju ponovo.
   const [bookings, setBookings] = useState(0);
   const onBooked = useCallback(() => setBookings((n) => n + 1), []);
-  const availability = useAvailability([car.id], pickup, ret, '', '', bookings);
+  const availability = useAvailability([car.id], pickup, ret, pickupTime, returnTime, bookings);
   const bookedRanges = useBookedDates(car.id, bookings);
   const [reservationCar, setReservationCar] = useState(null);
   // Dugme koje je otvorilo formu — fokus mu se vraća kad se forma zatvori.
@@ -98,7 +99,7 @@ function VehicleDetails({ rawCar }) {
         <nav className="vehicle-page__crumbs" aria-label={v.crumbsLabel}>
           <Link to={paths.home}>{t.nav.home}</Link>
           <span aria-hidden="true">/</span>
-          <Link to={`${paths.fleet}${datesQuery(pickup, ret)}`}>{t.nav.fleet}</Link>
+          <Link to={`${paths.fleet}${datesQuery({ pickup, ret, pickupTime, returnTime })}`}>{t.nav.fleet}</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{car.name}</span>
         </nav>
@@ -158,6 +159,10 @@ function VehicleDetails({ rawCar }) {
 
             <DateRangeFields pickup={pickup} ret={ret} onChange={setDates} booked={bookedRanges} />
 
+            {days > rentalDays(pickup, ret) && (
+              <p className="vehicle-panel__note">{t.reservation.extraDay(graceUntil(pickupTime))}</p>
+            )}
+
             {days > 0 && availability.status !== 'idle' && (
               <p
                 className={`vehicle-panel__availability vehicle-panel__availability--${unavailable ? 'busy' : availability.status}`}
@@ -183,7 +188,7 @@ function VehicleDetails({ rawCar }) {
               <div className="vehicle-panel__quick-actions">
                 <a
                   className="vehicle-quick vehicle-quick--whatsapp"
-                  href={whatsappUrl(bookingMessage({ t, lang, car, pickup, ret }))}
+                  href={whatsappUrl(bookingMessage({ t, lang, car, pickup, ret, pickupTime, returnTime }))}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -265,7 +270,7 @@ function VehicleDetails({ rawCar }) {
                 car={c}
                 index={i}
                 total={similar.length}
-                dates={{ pickup, ret, days }}
+                dates={{ pickup, ret, pickupTime, returnTime, days }}
                 onReserve={openReservation}
               />
             ))}
@@ -281,6 +286,8 @@ function VehicleDetails({ rawCar }) {
           triggerRef={triggerRef}
           initialPickup={pickup}
           initialReturn={ret}
+          initialPickupTime={pickupTime}
+          initialReturnTime={returnTime}
         />
       )}
     </div>

@@ -329,6 +329,7 @@ export default {
         `Total ${total} (≈ ${rsd})`,
       ].join(' · '),
     // Ready-made WhatsApp booking message. dates: { from, to } or null.
+    dateAt: (date, time) => `${date} at ${time}`,
     whatsappBooking: (car, dates, price) =>
       [
         `Hi! I'd like to book the ${car}${dates ? ` from ${dates.from} to ${dates.to}` : ''}.`,

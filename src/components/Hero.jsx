@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useI18n } from '../i18n';
-import { billableDays, defaultPickupTime, defaultReturnTime, pickupSlots, returnSlots, TIME_SLOTS } from '../lib/rentalTimes';
 import { useAvailability } from '../lib/useAvailability';
 import { ALL_CAR_IDS, useFleetFilters } from '../lib/useFleetFilters';
 import { useRentalDates } from '../lib/useRentalDates';
@@ -42,15 +41,9 @@ export default function Hero() {
   const f = t.fleetPage;
   const r = t.reservation;
   const [params, setParams] = useSearchParams();
-  const { pickup, ret, setDates } = useRentalDates();
-
-  const pickupParam = params.get('vreme-od') ?? '';
-  const returnParam = params.get('vreme-do') ?? '';
-  const pickupOptions = pickup ? pickupSlots(pickup, []) : TIME_SLOTS;
-  const pickupTime = pickupOptions.includes(pickupParam) ? pickupParam : defaultPickupTime(pickupOptions);
-  const returnOptions = pickup && ret ? returnSlots(pickup, pickupTime, ret, []) : TIME_SLOTS;
-  const returnTime = returnOptions.includes(returnParam) ? returnParam : defaultReturnTime(returnOptions, pickupTime);
-  const days = billableDays(pickup, pickupTime, ret, returnTime);
+  const { pickup, ret, pickupTime, returnTime, pickupOptions, returnOptions, days, setDates } = useRentalDates({
+    withTimes: true,
+  });
 
   // Posle nove rezervacije dostupnost se proverava ponovo.
   const [bookings, setBookings] = useState(0);
@@ -163,7 +156,7 @@ export default function Hero() {
                 car={car}
                 index={i}
                 total={visible.length}
-                dates={{ pickup, ret, days }}
+                dates={{ pickup, ret, pickupTime, returnTime, days }}
                 availability={availabilityReady ? availability.byId[car.id] : undefined}
                 checking={availability.status === 'checking'}
                 onReserve={openReservation}
