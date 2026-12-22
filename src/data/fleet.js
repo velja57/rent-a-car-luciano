@@ -55,10 +55,14 @@ function photo(carId, n, view, author, license, file, focus) {
 // Slika za kartice i spisak vozila: vozilo iz profila, isečeno iz fotografije i
 // okrenuto udesno (providna pozadina, 1200 i 640 px). Boja nije nužno ista kao
 // kod naših vozila; tablice su zamućene. Zameniti sopstvenim fotografijama.
-function profile(carId, author, license, file, view = 'side') {
+// Obe Ibize: tačan bočni pogled izračunat iz dve fotografije istog auta
+// (IMG_5540 i IMG_5542), boja promenjena. Točkovi su na y = 506, kao kod ostalih.
+// version ('?v=2'): pregledači čuvaju slike jedan dan, pa zamenjena slika mora da
+// dobije novu adresu da bi je svi videli odmah.
+function profile(carId, author, license, file, view = 'side', version = '') {
   return {
-    src: `/fleet/${carId}/profil.webp`,
-    thumb: `/fleet/${carId}/profil-sm.webp`,
+    src: `/fleet/${carId}/profil.webp${version}`,
+    thumb: `/fleet/${carId}/profil-sm.webp${version}`,
     view,
     credit: { author, license, url: COMMONS + file },
   };
@@ -128,7 +132,7 @@ export const fleet = [
         'A modern, agile city car with a lively petrol engine. Roomy for its class and pleasant to drive — great for the city and short trips.',
     },
     features: STANDARD_FEATURES,
-    profile: profile('seat-ibiza-benzin', 'DestinationFearFan', 'CC BY 4.0', 'SEAT_Ibiza.jpg', 'front-side'),
+    profile: profile('seat-ibiza-benzin', 'Alexander Migl', 'CC BY-SA 4.0', 'Seat_Ibiza_6F_Facelift_IMG_5542.jpg', 'side', '?v=2'),
     images: [
       photo('seat-ibiza-benzin', 1, 'front', 'Charles from Port Chester, New York', 'CC BY 2.0', 'Seat_Ibiza_FR_(2019)_(53989592012).jpg'),
       photo('seat-ibiza-benzin', 2, 'rear', 'Charles from Port Chester, New York', 'CC BY 2.0', 'Seat_Ibiza_FR_(2019)_(53990488771).jpg'),
@@ -162,7 +166,7 @@ export const fleet = [
         'The modern Ibiza with an economical diesel engine — ideal when you plan to cover more miles. Low fuel consumption and a comfortable ride on longer trips too.',
     },
     features: STANDARD_FEATURES,
-    profile: profile('seat-ibiza-dizel', 'Trop86', 'CC0', 'Seat_Ibiza_112434.jpg', 'front-side'),
+    profile: profile('seat-ibiza-dizel', 'Alexander Migl', 'CC BY-SA 4.0', 'Seat_Ibiza_6F_Facelift_IMG_5542.jpg', 'side', '?v=2'),
     images: [
       photo('seat-ibiza-dizel', 1, 'front', 'Charles from Port Chester, New York', 'CC BY 2.0', 'Seat_Ibiza_FR_(2019)_(53989592012).jpg'),
       photo('seat-ibiza-dizel', 2, 'rear', 'Charles from Port Chester, New York', 'CC BY 2.0', 'Seat_Ibiza_FR_(2019)_(53989592017).jpg'),
