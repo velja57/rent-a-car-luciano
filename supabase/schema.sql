@@ -106,6 +106,20 @@ alter table reservations add column if not exists price_source text;
 alter table reservations add column if not exists picked_up_at timestamptz;
 alter table reservations add column if not exists returned_at timestamptz;
 
+-- Kada je admin video novu rezervaciju sa sajta (null = još nije viđena, stoji
+-- u obaveštenjima u admin panelu). Rezervacije koje postoje pre uvođenja ove
+-- kolone odmah se računaju kao viđene.
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'reservations' and column_name = 'seen_at'
+  ) then
+    alter table reservations add column seen_at timestamptz default now();
+    alter table reservations alter column seen_at drop default;
+  end if;
+end $$;
+
 do $$
 begin
   if not exists (select 1 from pg_constraint where conname = 'reservations_price_source_check') then
@@ -428,6 +442,38 @@ begin
 end;
 $$;
 
+-- Internet adrese sa kojih su poslate rezervacije sa sajta, samo za ograničenje
+-- ispod (zaštita od lažnih rezervacija). Nisu povezane sa rezervacijom i brišu
+-- se posle 24 h. RLS bez pravila: niko spolja ne može da ih čita.
+create table if not exists booking_log (
+  network inet not null,
+  created_at timestamptz not null default now()
+);
+alter table booking_log enable row level security;
+create index if not exists booking_log_network_idx on booking_log (network, created_at);
+
+-- Internet adresa onoga ko poziva bazu preko sajta; null ako nije poznata (npr.
+-- SQL Editor). cf-connecting-ip upisuje Cloudflare ispred Supabase-a, a
+-- x-forwarded-for je rezerva. IPv6 se svodi na mrežu /64, jer jedan korisnik
+-- ima na raspolaganju celu takvu mrežu.
+create or replace function request_network()
+returns inet
+language plpgsql
+stable
+set search_path = public
+as $$
+declare
+  headers json;
+  ip inet;
+begin
+  headers := nullif(current_setting('request.headers', true), '')::json;
+  ip := trim(coalesce(headers ->> 'cf-connecting-ip', split_part(headers ->> 'x-forwarded-for', ',', 1)))::inet;
+  return case when family(ip) = 6 then network(set_masklen(ip, 64))::inet else ip end;
+exception when others then
+  return null;
+end;
+$$;
+
 -- Starije verzije funkcije se brišu, inače bi postojalo više funkcija istog
 -- imena i poziv sa sajta ne bi znao koju da izabere. Nova verzija prima i
 -- iznos i dodatke (opciono — sajt koji ih ne šalje radi kao i pre).
@@ -462,6 +508,7 @@ declare
   q jsonb;
   warning text;
   phone_digits text;
+  client inet := request_network();
 begin
   if p_pickup is null or p_return is null or p_return <= p_pickup then
     return jsonb_build_object('success', false, 'reason', 'invalid_dates');
@@ -531,7 +578,10 @@ begin
   --   too_far       preuzimanje najviše 12 meseci unapred (provera je iznad)
   --   too_long      najam preko sajta najviše 30 dana (duži se dogovara telefonom)
   --   too_many      najviše 3 buduće aktivne rezervacije sa istim telefonom ili emailom
-  --   rate_limited  najviše 30 rezervacija sa sajta na sat, za ceo sajt
+  --   rate_limited  sa iste internet adrese najviše 3 rezervacije na sat i 5 za
+  --                 24 h, a za ceo sajt najviše 30 na sat. Prvo ograničenje
+  --                 zaustavlja jednog napadača, a da ostali kupci i dalje mogu
+  --                 da rezervišu; drugo je poslednja odbrana.
   if rental_days_between(p_pickup, p_pickup_time, p_return, p_return_time) > 30 then
     return jsonb_build_object('success', false, 'reason', 'too_long');
   end if;
@@ -556,11 +606,11 @@ begin
     return jsonb_build_object('success', false, 'reason', 'too_many');
   end if;
 
-  if (
-    select count(*)
-    from reservations
-    where source = 'web' and created_at > now() - interval '1 hour'
-  ) >= 30 then
+  delete from booking_log where created_at < now() - interval '24 hours';
+  if (select count(*) from booking_log where network = client and created_at > now() - interval '1 hour') >= 3
+    or (select count(*) from booking_log where network = client) >= 5
+    or (select count(*) from reservations where source = 'web' and created_at > now() - interval '1 hour') >= 30
+  then
     return jsonb_build_object('success', false, 'reason', 'rate_limited');
   end if;
 
@@ -594,6 +644,10 @@ begin
   exception when exclusion_violation then
     return jsonb_build_object('success', false, 'reason', 'unavailable');
   end;
+
+  if client is not null then
+    insert into booking_log (network) values (client);
+  end if;
 
   return jsonb_build_object('success', true, 'id', new_id);
 end;
@@ -735,7 +789,8 @@ create policy admin_select_reservation_events on reservation_events
 
 -- Svaka nova rezervacija i svaka izmena se automatski upisuje u istoriju,
 -- bez obzira odakle dolazi (sajt, admin panel, SQL Editor). Beleženje
--- poslatog podsetnika (reminder_sent_at) se ne upisuje.
+-- poslatog podsetnika (reminder_sent_at) i viđenog obaveštenja (seen_at) se ne
+-- upisuje.
 create or replace function log_reservation_change()
 returns trigger
 language plpgsql
@@ -754,8 +809,8 @@ begin
     return new;
   end if;
 
-  old_row := to_jsonb(old) - array['date_range', 'updated_at', 'reminder_sent_at'];
-  new_row := to_jsonb(new) - array['date_range', 'updated_at', 'reminder_sent_at'];
+  old_row := to_jsonb(old) - array['date_range', 'updated_at', 'reminder_sent_at', 'seen_at'];
+  new_row := to_jsonb(new) - array['date_range', 'updated_at', 'reminder_sent_at', 'seen_at'];
   for k in select jsonb_object_keys(new_row) loop
     if old_row -> k is distinct from new_row -> k then
       diff := diff || jsonb_build_object(k, jsonb_build_object('from', old_row -> k, 'to', new_row -> k));
@@ -1837,6 +1892,55 @@ begin
 end;
 $$;
 
+-- Obaveštenja u admin panelu: potvrđene rezervacije sa sajta koje admin još nije
+-- video (najnovija prva, najviše 50 u spisku; total = sve). Rezervacije koje je
+-- uneo admin nisu "nove".
+create or replace function admin_new_reservations()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if not is_admin() then
+    return jsonb_build_object('success', false, 'reason', 'forbidden');
+  end if;
+
+  return (
+    with fresh as (
+      select r from reservations r
+      where r.source = 'web' and r.status = 'confirmed' and r.seen_at is null
+    )
+    select jsonb_build_object(
+      'success', true,
+      'total', (select count(*) from fresh),
+      'rows', coalesce((
+        select jsonb_agg(reservation_json(x.r) order by (x.r).created_at desc)
+        from (select r from fresh order by (r).created_at desc limit 50) x
+      ), '[]'::jsonb)
+    )
+  );
+end;
+$$;
+
+-- Obaveštenje je viđeno (jedna ili više rezervacija).
+create or replace function admin_mark_seen(p_ids uuid[])
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not is_admin() then
+    return jsonb_build_object('success', false, 'reason', 'forbidden');
+  end if;
+
+  update reservations set seen_at = now() where id = any (p_ids) and seen_at is null;
+  return jsonb_build_object('success', true);
+end;
+$$;
+
 -- Vozni park: po vozilu (car_id) —
 --   rented        rezervacija kod koje je vozilo sada (vozilo preuzeto, nije
 --                 vraćeno) ili null; status vozila je "Izdato" ili "Dostupno"
@@ -2697,7 +2801,7 @@ begin
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
       and p.proname in (
-        'current_actor', 'payment_totals', 'reservation_json', 'reservation_input_error', 'price_quote',
+        'current_actor', 'request_network', 'payment_totals', 'reservation_json', 'reservation_input_error', 'price_quote',
         'reservation_price', 'reconstruct_reservation_price', 'revenue_lines', 'record_legacy_pickup_payments'
       )
   loop

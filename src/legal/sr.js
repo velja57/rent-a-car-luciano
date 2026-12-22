@@ -214,7 +214,7 @@ export const privacy = {
         [
           'Da obradimo rezervaciju, pošaljemo potvrdu i podsetnik dan pre preuzimanja i zaključimo i izvršimo ugovor o najmu — izvršenje ugovora i radnje pre njegovog zaključenja (član 12. stav 1. tačka 2) Zakona). Uslov uzrasta za izabrano vozilo proveravamo pri preuzimanju, po ličnoj karti ili pasošu i vozačkoj dozvoli.',
           'Da ispunimo zakonske obaveze, kao što su poslovne i poreske evidencije i dostavljanje podataka o vozaču nadležnim organima (tačka 3).',
-          'Naš legitimni interes (tačka 6): zaštita od lažnih rezervacija i zloupotreba (npr. ograničen broj rezervacija sa istog kontakta), bezbednost sajta i ostvarivanje ili odbrana pravnih zahteva.',
+          'Naš legitimni interes (tačka 6): zaštita od lažnih rezervacija i zloupotreba (npr. ograničen broj rezervacija sa istog kontakta i sa iste IP adrese), bezbednost sajta i ostvarivanje ili odbrana pravnih zahteva.',
         ],
         'Ne šaljemo reklamne poruke, ne pravimo profile korisnika i ne prodajemo podatke.',
         'Sajt automatski proverava da li je vozilo slobodno i da li ispunjavaš uslov uzrasta. Ako misliš da je provera pogrešna, pozovi nas.',
@@ -250,6 +250,7 @@ export const privacy = {
         [
           'Podatke iz rezervacija i ugovora o najmu čuvamo dok traje najam, a posle toga dok traju rokovi zastarelosti potraživanja i rokovi koje propisuju računovodstveni i poreski propisi.',
           'Podatke iz rezervacija koje su otkazane ili nisu realizovane čuvamo dok su potrebni za evidenciju i zaštitu od zloupotreba; na tvoj zahtev ih brišemo ranije, ako nema zakonske obaveze čuvanja.',
+          'IP adresu sa koje je poslata rezervacija čuvamo odvojeno od rezervacije, samo zbog zaštite od lažnih rezervacija. Briše se automatski, najranije posle 24 sata.',
           'Prepisku i poruke čuvamo dok su potrebne za rešavanje tvog upita.',
         ],
       ],

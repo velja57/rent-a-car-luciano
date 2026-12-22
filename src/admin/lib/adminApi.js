@@ -91,6 +91,9 @@ export const adminApi = {
     return data === true;
   },
   overview: () => call('admin_overview'),
+  // Obaveštenja: rezervacije sa sajta koje admin još nije video.
+  newReservations: () => call('admin_new_reservations'),
+  markSeen: (ids) => call('admin_mark_seen', { p_ids: ids }),
   // Vozni park: status vozila (izdato / dostupno), najmovi i prihod po vozilu.
   fleet: () => call('admin_fleet'),
   listReservations: (params) => call('admin_list_reservations', params),

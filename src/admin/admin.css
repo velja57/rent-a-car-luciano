@@ -262,6 +262,83 @@
   text-align: center;
 }
 
+/* ---------- Obaveštenja o novim rezervacijama ---------- */
+
+.admin-count--new {
+  background: var(--color-signal);
+  color: var(--color-accent-contrast);
+  font-weight: 700;
+}
+
+.admin-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-bell:hover {
+  color: var(--color-text-strong);
+  background: var(--color-fill);
+}
+
+.admin-bell--end {
+  margin-left: auto;
+}
+
+.admin-bell svg {
+  width: 22px;
+  height: 22px;
+}
+
+.admin-bell__count {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  color: var(--color-accent-contrast);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+}
+
+.admin-sidebar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-news {
+  border-color: var(--color-border-accent);
+}
+
+.admin-news__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.admin-news__head .admin-panel__title {
+  margin: 0;
+}
+
+.admin-news__price {
+  color: var(--color-price);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Raspored: bočni meni + sadržaj ---------- */
 
 .admin-layout {

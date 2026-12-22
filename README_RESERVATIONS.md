@@ -196,6 +196,42 @@ adresu u ime firme.
 Redosled 1 → 2 → 3 je važan: ako se funkcija objavi pre nego što tajna postoji
 na oba mesta, mejlovi o rezervacijama ne stižu dok se to ne podesi.
 
+## Obaveštenja vlasniku i ograničenje po adresi (decembar 2026)
+
+Kad stigne rezervacija sa sajta, vlasnik je vidi na tri mesta: mejl, WhatsApp i
+zvonce u admin panelu (spisak „Nove rezervacije sa sajta“ na kontrolnoj tabli).
+Rezervacija je „nova“ dok je admin ne otvori ili ne označi kao viđenu.
+
+Sa iste internet adrese prolaze najviše 3 rezervacije na sat i 5 za 24 h
+(`create_reservation`, tabela `booking_log`), pa jedan napadač ne može da popuni
+flotu niti da blokira ostale kupce.
+
+### Šta treba da uradiš (jednokratno)
+
+1. **Baza:** SQL Editor → pokreni ceo `supabase/schema.sql` (bezbedno ponovo).
+   Provera: `supabase/tests/admin-panel-test.sql` treba da javi 128 od 128.
+2. **Funkcija:** Edge Functions → `send-reservation-email` → zameni kod novim i
+   klikni Deploy.
+3. **WhatsApp (zvanični Meta servis, developers.facebook.com):**
+   1. Create App → „Connect with customers through WhatsApp“.
+   2. API Setup: pod „To“ dodaj svoj broj i potvrdi kod koji stigne na WhatsApp;
+      prepiši **Phone number ID** broja sa kog se šalje.
+   3. WhatsApp Manager → Message templates → novi šablon, kategorija **Utility**,
+      jezik **Serbian**, naziv `nova_rezervacija`, tekst:
+
+      > Stigla je nova rezervacija sa sajta. Vozilo: {{1}}. Preuzimanje: {{2}}.
+      > Vraćanje: {{3}}. Iznos: {{4}}. Podaci o kupcu su u admin panelu.
+
+   4. Business Settings → System users → novi korisnik, dodeli mu aplikaciju i
+      WhatsApp nalog → Generate token (dozvola `whatsapp_business_messaging`).
+      Ako token ima rok trajanja, mora da se obnovi pre isteka.
+4. **Tajne:** Edge Functions → Secrets → `WHATSAPP_TOKEN`,
+   `WHATSAPP_PHONE_NUMBER_ID` i `OWNER_WHATSAPP_NUMBER` (broj vlasnika, npr.
+   `381601234567`). Dok sve tri ne postoje, WhatsApp se preskače.
+
+Poruka na WhatsApp-u namerno nema ime ni telefon kupca. Greške slanja su u
+Edge Functions → `send-reservation-email` → Logs.
+
 ## Vreme preuzimanja i vraćanja u mejlovima (novembar 2026)
 
 Potvrda rezervacije (kupcu i vlasniku) i podsetnik dan pre preuzimanja sada

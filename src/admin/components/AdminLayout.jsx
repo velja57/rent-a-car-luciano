@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import mark from '../../assets/logo-luciano-mark.svg';
+import { useNewReservations } from '../lib/useNewReservations';
 
 const ICONS = {
   overview: <path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" strokeLinejoin="round" />,
@@ -19,6 +20,7 @@ const ICONS = {
   analytics: <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" strokeLinecap="round" />,
   site: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" strokeLinecap="round" strokeLinejoin="round" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />,
+  bell: <path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 21h4" strokeLinecap="round" strokeLinejoin="round" />,
 };
 
 export function Icon({ name }) {
@@ -48,10 +50,27 @@ const NAV = [
   { to: '/analitika', label: 'Analitika prihoda', icon: 'analytics' },
 ];
 
+// Zvonce sa brojem novih rezervacija; vodi na spisak na kontrolnoj tabli.
+function NewsBell({ count, className = '' }) {
+  return (
+    <Link to="/" className={`admin-bell ${className}`} aria-label={`Nove rezervacije: ${count}`}>
+      <Icon name="bell" />
+      {count > 0 && <span className="admin-bell__count">{count > 99 ? '99+' : count}</span>}
+    </Link>
+  );
+}
+
 // Bočni meni (na telefonu se otvara kao fioka) + sadržaj stranice.
 export default function AdminLayout({ email, onSignOut }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const news = useNewReservations();
+
+  // Broj novih rezervacija je i u nazivu taba: "(2) Admin…".
+  useEffect(() => {
+    const title = document.title.replace(/^\(\d+\) /, '');
+    document.title = news.total > 0 ? `(${news.total}) ${title}` : title;
+  }, [news.total]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -79,10 +98,14 @@ export default function AdminLayout({ email, onSignOut }) {
           <Icon name="menu" />
         </button>
         <Brand />
+        <NewsBell count={news.total} className="admin-bell--end" />
       </header>
 
       <aside id="admin-sidebar" className={`admin-sidebar${menuOpen ? ' admin-sidebar--open' : ''}`}>
-        <Brand className="admin-sidebar__brand" />
+        <div className="admin-sidebar__head">
+          <Brand className="admin-sidebar__brand" />
+          <NewsBell count={news.total} />
+        </div>
         <nav className="admin-nav" aria-label="Admin meni">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className="admin-nav__link">
@@ -112,7 +135,7 @@ export default function AdminLayout({ email, onSignOut }) {
 
       <main className="admin-main">
         {/* key: nova stranica = nov prikaz (npr. iz izmene u novu rezervaciju bez starih podataka). */}
-        <Outlet key={location.pathname} />
+        <Outlet key={location.pathname} context={news} />
       </main>
     </div>
   );

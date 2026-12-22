@@ -213,7 +213,7 @@ export const privacy = {
         [
           'To process your booking, send the confirmation and a reminder the day before pick-up, and to conclude and perform the rental agreement — performance of a contract and steps prior to entering into it (Article 12(1)(2) of the Law). We check the age requirement for the chosen car at pick-up, from your ID card or passport and driving licence.',
           'To comply with legal obligations, such as business and tax records and providing driver details to the competent authorities (point 3).',
-          'Our legitimate interest (point 6): protection against fake bookings and abuse (e.g. a limited number of bookings from the same contact), website security, and establishing or defending legal claims.',
+          'Our legitimate interest (point 6): protection against fake bookings and abuse (e.g. a limited number of bookings from the same contact and the same IP address), website security, and establishing or defending legal claims.',
         ],
         'We do not send marketing messages, we do not profile users and we do not sell data.',
         'The website automatically checks whether the car is available and whether you meet the age requirement. If you think the check is wrong, please call us.',
@@ -249,6 +249,7 @@ export const privacy = {
         [
           'Data from bookings and rental agreements is kept for the duration of the rental and afterwards for the limitation periods for claims and the periods required by accounting and tax regulations.',
           'Data from bookings that were cancelled or did not take place is kept as long as needed for our records and protection against abuse; at your request we delete it sooner, unless we are legally required to keep it.',
+          'The IP address a booking was sent from is stored separately from the booking, only to protect against fake bookings. It is deleted automatically, after 24 hours at the earliest.',
           'Correspondence and messages are kept as long as needed to deal with your enquiry.',
         ],
       ],

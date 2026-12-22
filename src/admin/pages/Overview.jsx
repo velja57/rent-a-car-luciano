@@ -3,8 +3,9 @@ import { Link } from 'react-router';
 import StatusBadge from '../components/StatusBadge';
 import { ErrorState, LoadingState } from '../components/States';
 import { adminApi, useAdminData } from '../lib/adminApi';
-import { formatDate, formatDateTime, formatTime, todayBelgrade } from '../lib/format';
+import { formatDate, formatDateTime, formatMoney, formatTime, todayBelgrade } from '../lib/format';
 import { FLEET_ORDER, STATUS_ORDER, STATUSES, vehicleById } from '../lib/labels';
+import { useNews } from '../lib/useNewReservations';
 
 // Vreme iz baze (UTC) -> "14:32" po beogradskom vremenu.
 const clock = (timestamp) => formatDateTime(timestamp).slice(-5);
@@ -71,6 +72,48 @@ function DayList({ title, empty, rows, kind }) {
   );
 }
 
+// Rezervacije sa sajta koje admin još nije video. Otvaranje rezervacije je
+// automatski označava kao viđenu (ReservationDetail).
+function NewReservations() {
+  const { rows, total, error, markSeen } = useNews();
+  if (error?.reason === 'outdated_db') {
+    return <p className="admin-alert admin-alert--warning">Obaveštenja o novim rezervacijama još ne rade. {error.message}</p>;
+  }
+  if (total === 0) return null;
+  return (
+    <section className="admin-panel admin-news" aria-labelledby="admin-news-title">
+      <div className="admin-news__head">
+        <h2 className="admin-panel__title" id="admin-news-title">
+          Nove rezervacije sa sajta <span className="admin-count admin-count--new">{total}</span>
+        </h2>
+        <button type="button" className="admin-btn" onClick={() => markSeen(rows.map((r) => r.id))}>
+          Označi sve kao viđeno
+        </button>
+      </div>
+      <ul className="admin-daylist">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <Link to={`/rezervacije/${r.id}`} className="admin-daylist__item">
+              <span className="admin-daylist__main">
+                <strong>
+                  {vehicleById(r.car_id)?.name ?? r.car_name} · {r.customer_name}
+                </strong>
+                <span>
+                  {formatDate(r.pickup_date)} {formatTime(r.pickup_time)} – {formatDate(r.return_date)} {formatTime(r.return_time)}
+                </span>
+                <span className="admin-muted">
+                  {r.phone} · stigla {formatDateTime(r.created_at)}
+                </span>
+              </span>
+              {r.total_price != null && <strong className="admin-news__price">{formatMoney(r.total_price)}</strong>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function Overview() {
   const { data, error, loading, reload } = useAdminData(() => adminApi.overview(), []);
 
@@ -115,6 +158,8 @@ export default function Overview() {
           + Nova rezervacija
         </Link>
       </div>
+
+      <NewReservations />
 
       <div className="admin-stats admin-stats--3">
         <Stat value={total} label="Ukupno vozila" to="/vozila" />

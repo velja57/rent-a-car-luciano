@@ -1192,6 +1192,84 @@ begin
   total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('admin: "nije se pojavio" se vraća u potvrđenu kad je termin slobodan [%s]', res)); end if;
   reset role;
 
+  -- =========================================================================
+  -- Obaveštenja o novim rezervacijama i ograničenje po internet adresi
+  -- =========================================================================
+  insert into price_list (car_id, price_per_day)
+  select 'test-vozilo-adresa-' || i, 40 from generate_series(1, 6) i
+  on conflict (car_id) do nothing;
+  delete from booking_log;
+
+  perform set_config('request.headers', '{"cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "203.0.113.7"}', true);
+  ok := true;
+  for n in 1..3 loop
+    res := create_reservation('test-vozilo-adresa-' || n, 'TEST adresa', 'TEST Adresa ' || n, 'adresa' || n || '@example.com', '067 400 000' || n,
+      null, w_mon, w_mon + 2, 'TEST', null, p_pickup_time => '10:00', p_return_time => '10:00');
+    ok := ok and (res ->> 'success')::boolean;
+    if n = 1 then id_w := (res ->> 'id')::uuid; end if;
+  end loop;
+  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('sajt: tri rezervacije sa iste internet adrese prolaze [%s]', left(res::text, 300))); end if;
+
+  -- Lažni x-forwarded-for ne pomaže: važi adresa koju upisuje Cloudflare.
+  perform set_config('request.headers', '{"cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "198.51.100.9, 203.0.113.7"}', true);
+  res := create_reservation('test-vozilo-adresa-4', 'TEST adresa', 'TEST Adresa 4', 'adresa4@example.com', '067 400 0004',
+    null, w_mon, w_mon + 2, 'TEST', null, p_pickup_time => '10:00', p_return_time => '10:00');
+  ok := res ->> 'reason' = 'rate_limited';
+  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('sajt: četvrta rezervacija sa iste adrese za sat vremena se odbija [%s]', left(res::text, 300))); end if;
+
+  perform set_config('request.headers', '{"cf-connecting-ip": "203.0.113.8"}', true);
+  res := create_reservation('test-vozilo-adresa-4', 'TEST adresa', 'TEST Adresa 4', 'adresa4@example.com', '067 400 0004',
+    null, w_mon, w_mon + 2, 'TEST', null, p_pickup_time => '10:00', p_return_time => '10:00');
+  ok := (res ->> 'success')::boolean;
+  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('sajt: kupac sa druge adrese i dalje može da rezerviše [%s]', left(res::text, 300))); end if;
+
+  -- Posle sat vremena ista adresa opet može, ali najviše 5 za 24 h.
+  update booking_log set created_at = now() - interval '2 hours' where network = '203.0.113.7';
+  insert into booking_log (network, created_at) values ('203.0.113.7', now() - interval '3 hours'), ('203.0.113.9', now() - interval '25 hours');
+  perform set_config('request.headers', '{"cf-connecting-ip": "203.0.113.7"}', true);
+  res := create_reservation('test-vozilo-adresa-5', 'TEST adresa', 'TEST Adresa 5', 'adresa5@example.com', '067 400 0005',
+    null, w_mon, w_mon + 2, 'TEST', null, p_pickup_time => '10:00', p_return_time => '10:00');
+  ok := (res ->> 'success')::boolean and not exists (select 1 from booking_log where network = '203.0.113.9');
+  res := create_reservation('test-vozilo-adresa-6', 'TEST adresa', 'TEST Adresa 6', 'adresa6@example.com', '067 400 0006',
+    null, w_mon, w_mon + 2, 'TEST', null, p_pickup_time => '10:00', p_return_time => '10:00');
+  ok := ok and res ->> 'reason' = 'rate_limited';
+  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('sajt: najviše 5 rezervacija za 24 h sa iste adrese, a adrese starije od 24 h se brišu [%s]', left(res::text, 300))); end if;
+
+  perform set_config('request.headers', '{"cf-connecting-ip": "2001:db8:1:2:aaaa::1"}', true);
+  res := to_jsonb(request_network()::text);
+  perform set_config('request.headers', '{"cf-connecting-ip": "2001:db8:1:2:bbbb::2"}', true);
+  ok := res = to_jsonb(request_network()::text);
+  perform set_config('request.headers', '', true);
+  ok := ok and request_network() is null;
+  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('internet adresa: IPv6 se svodi na mrežu, a bez zaglavlja nema adrese [%s]', left(res::text, 300))); end if;
+
+  set local role authenticated;
+  res := admin_new_reservations();
+  ok := (res ->> 'total')::int >= 5
+    and exists (select 1 from jsonb_array_elements(res -> 'rows') x where (x ->> 'id')::uuid = id_w)
+    and not exists (select 1 from jsonb_array_elements(res -> 'rows') x where x ->> 'source' = 'admin' or x ->> 'status' <> 'confirmed');
+  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('admin: nova rezervacija sa sajta stoji u obaveštenjima, a one iz admina ne [%s]', left(res::text, 300))); end if;
+
+  reset role;
+  select count(*) into n from reservation_events where reservation_id = id_w;
+  set local role authenticated;
+  res := admin_mark_seen(array[id_w]);
+  ok := (res ->> 'success')::boolean;
+  res := admin_new_reservations();
+  ok := ok and not exists (select 1 from jsonb_array_elements(res -> 'rows') x where (x ->> 'id')::uuid = id_w);
+  reset role;
+  ok := ok and n = (select count(*) from reservation_events where reservation_id = id_w);
+  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('admin: viđena rezervacija nestaje iz obaveštenja, bez upisa u istoriju [%s]', left(res::text, 300))); end if;
+
+  perform set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'email', 'neko@example.com')::text, true);
+  set local role authenticated;
+  res := admin_new_reservations();
+  ok := res ->> 'reason' = 'forbidden';
+  res := admin_mark_seen(array[id_w]);
+  ok := ok and res ->> 'reason' = 'forbidden' and not exists (select 1 from booking_log);
+  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('ne-admin: obaveštenja i internet adrese moraju biti zabranjeni [%s]', left(res::text, 300))); end if;
+  reset role;
+
   raise exception using
     message = format(
       'REZULTAT TESTA: %s od %s provera uspešno. %s',

@@ -1,5 +1,5 @@
 // Supabase Edge Function — šalje email potvrdu kupcu i notifikaciju
-// vlasniku preko Resend-a. Poziva se automatski preko Database Webhook-a
+// vlasniku preko Resend-a, a vlasniku i WhatsApp poruku. Poziva se automatski preko Database Webhook-a
 // na INSERT u `reservations` (podešavanje: README_RESERVATIONS.md).
 // Rezervacije koje unosi admin (kolona `source` = 'admin') se preskaču.
 //
@@ -19,11 +19,22 @@
 //   domen na Resend-u, u suprotnom koristi Resend-ov test domen)
 // - OWNER_NOTIFICATION_EMAIL (gde stiže notifikacija o novoj rezervaciji;
 //   podrazumevano luciano@gmail.com, isto kao u footeru sajta)
+// - WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, OWNER_WHATSAPP_NUMBER: WhatsApp
+//   poruka vlasniku (zvanični WhatsApp Cloud API kompanije Meta). Dok sva tri
+//   nisu upisana, WhatsApp se preskače, a mejlovi rade kao i do sada.
+// - WHATSAPP_TEMPLATE, WHATSAPP_TEMPLATE_LANGUAGE: naziv i jezik odobrenog
+//   šablona poruke (podrazumevano nova_rezervacija i sr). Tekst šablona i
+//   podešavanje: README_RESERVATIONS.md.
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 const WEBHOOK_SECRET = Deno.env.get('WEBHOOK_SECRET');
 const FROM_EMAIL = Deno.env.get('RESERVATION_FROM_EMAIL') ?? 'onboarding@resend.dev';
 const OWNER_EMAIL = Deno.env.get('OWNER_NOTIFICATION_EMAIL') ?? 'luciano@gmail.com';
+const WHATSAPP_TOKEN = Deno.env.get('WHATSAPP_TOKEN');
+const WHATSAPP_PHONE_NUMBER_ID = Deno.env.get('WHATSAPP_PHONE_NUMBER_ID');
+const OWNER_WHATSAPP_NUMBER = Deno.env.get('OWNER_WHATSAPP_NUMBER')?.replace(/\D/g, '');
+const WHATSAPP_TEMPLATE = Deno.env.get('WHATSAPP_TEMPLATE') ?? 'nova_rezervacija';
+const WHATSAPP_TEMPLATE_LANGUAGE = Deno.env.get('WHATSAPP_TEMPLATE_LANGUAGE') ?? 'sr';
 
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -90,6 +101,42 @@ async function sendEmail(to: string, subject: string, html: string) {
     return { ok: false, error: await res.text() };
   }
   return { ok: true };
+}
+
+// WhatsApp poruka vlasniku. Poruku koju započinje firma WhatsApp dozvoljava samo
+// preko odobrenog šablona; `values` popunjavaju {{1}}, {{2}}... u šablonu. Lični
+// podaci kupca se ne šalju (politika privatnosti) — oni su u mejlu i u adminu.
+// Greška ovde ne sme da spreči slanje mejlova, zato se nikad ne baca izuzetak.
+async function sendOwnerWhatsApp(values: string[]) {
+  if (!WHATSAPP_TOKEN || !WHATSAPP_PHONE_NUMBER_ID || !OWNER_WHATSAPP_NUMBER) {
+    return { ok: true, skipped: true };
+  }
+  try {
+    const res = await fetch(`https://graph.facebook.com/v23.0/${WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to: OWNER_WHATSAPP_NUMBER,
+        type: 'template',
+        template: {
+          name: WHATSAPP_TEMPLATE,
+          language: { code: WHATSAPP_TEMPLATE_LANGUAGE },
+          // Novi redovi i višestruki razmaci nisu dozvoljeni u vrednostima šablona.
+          components: [
+            {
+              type: 'body',
+              parameters: values.map((text) => ({ type: 'text', text: text.replace(/\s+/g, ' ').trim().slice(0, 120) || '—' })),
+            },
+          ],
+        },
+      }),
+    });
+    return res.ok ? { ok: true } : { ok: false, error: await res.text() };
+  } catch (error) {
+    return { ok: false, error: String(error) };
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -176,18 +223,28 @@ Deno.serve(async (req: Request) => {
     </div>
   `;
 
-  const [customerResult, ownerResult] = await Promise.all([
+  const total = record.total_price == null ? '' : `${Number(record.total_price)} €`;
+  const [customerResult, ownerResult, whatsappResult] = await Promise.all([
     sendEmail(customerEmail, c.subject, customerHtml),
     // Subject je običan tekst (ne HTML), zato originalne vrednosti bez escape-a.
     sendEmail(OWNER_EMAIL, `Nova rezervacija: ${String(record.car_name ?? '')} — ${String(record.customer_name ?? '')}`, ownerHtml),
+    sendOwnerWhatsApp([
+      String(record.car_name ?? ''),
+      formatDateTime(pickupDate, pickupTime),
+      formatDateTime(returnDate, returnTime),
+      total,
+    ]),
   ]);
 
-  if (!customerResult.ok || !ownerResult.ok) {
+  if (!customerResult.ok || !ownerResult.ok || !whatsappResult.ok) {
+    // Razlog je vidljiv u Supabase-u: Edge Functions → send-reservation-email → Logs.
+    console.error('[send-reservation-email]', { customerResult, ownerResult, whatsappResult });
     return new Response(
       JSON.stringify({
         success: false,
         customerEmailError: customerResult.ok ? null : customerResult.error,
         ownerEmailError: ownerResult.ok ? null : ownerResult.error,
+        ownerWhatsappError: whatsappResult.ok ? null : whatsappResult.error,
       }),
       { status: 502 },
     );

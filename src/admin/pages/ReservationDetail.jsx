@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import ConfirmDialog from '../components/ConfirmDialog';
 import StatusBadge from '../components/StatusBadge';
@@ -21,6 +21,7 @@ import {
   STATUSES,
   TRANSITIONS,
 } from '../lib/labels';
+import { useNews } from '../lib/useNewReservations';
 
 // Načini plaćanja pri preuzimanju vozila.
 const PICKUP_METHODS = ['cash', 'card'];
@@ -158,6 +159,13 @@ export default function ReservationDetail() {
   const location = useLocation();
   const toast = useToast();
   const { data, error, loading, reload } = useAdminData(() => adminApi.getReservation(id), [id]);
+
+  // Otvorena nova rezervacija više nije "nova" u obaveštenjima.
+  const { markSeen } = useNews();
+  const isNew = data?.reservation.source === 'web' && data.reservation.seen_at === null;
+  useEffect(() => {
+    if (isNew) markSeen([id]);
+  }, [isNew, id, markSeen]);
   const [pending, setPending] = useState(null); // prelaz statusa koji čeka potvrdu
   const [busy, setBusy] = useState(false);
   const [method, setMethod] = useState(null); // gotovina ili kartica pri preuzimanju
