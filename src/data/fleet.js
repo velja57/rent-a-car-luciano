@@ -52,6 +52,18 @@ function photo(carId, n, view, author, license, file, focus) {
   };
 }
 
+// Slika za kartice i spisak vozila: vozilo iz profila, isečeno iz fotografije i
+// okrenuto udesno (providna pozadina, 1200 i 640 px). Boja nije nužno ista kao
+// kod naših vozila; tablice su zamućene. Zameniti sopstvenim fotografijama.
+function profile(carId, author, license, file, view = 'side') {
+  return {
+    src: `/fleet/${carId}/profil.webp`,
+    thumb: `/fleet/${carId}/profil-sm.webp`,
+    view,
+    credit: { author, license, url: COMMONS + file },
+  };
+}
+
 export const fleet = [
   {
     id: 'skoda-fabia',
@@ -81,6 +93,7 @@ export const fleet = [
         'A reliable, economical city hatchback that is easy to park and light on fuel. The smart choice for everyday driving around Belgrade at the best price.',
     },
     features: STANDARD_FEATURES,
+    profile: profile('skoda-fabia', 'Roman Mifek', 'CC BY-SA 4.0', '%C5%A0koda_Fabia_III_side_view,_2026-07.jpg'),
     images: [
       photo('skoda-fabia', 1, 'front', 'M 93', 'CC BY-SA 3.0 DE', 'Skoda_Fabia_Style_(III)_%E2%80%93_Frontansicht,_2._Mai_2015,_D%C3%BCsseldorf.jpg', '75% 50%'),
       photo('skoda-fabia', 2, 'rear', 'M 93', 'CC BY-SA 3.0 DE', 'Skoda_Fabia_Style_(III)_%E2%80%93_Heckansicht,_2._Mai_2015,_D%C3%BCsseldorf.jpg'),
@@ -115,6 +128,7 @@ export const fleet = [
         'A modern, agile city car with a lively petrol engine. Roomy for its class and pleasant to drive — great for the city and short trips.',
     },
     features: STANDARD_FEATURES,
+    profile: profile('seat-ibiza-benzin', 'DestinationFearFan', 'CC BY 4.0', 'SEAT_Ibiza.jpg', 'front-side'),
     images: [
       photo('seat-ibiza-benzin', 1, 'front', 'Charles from Port Chester, New York', 'CC BY 2.0', 'Seat_Ibiza_FR_(2019)_(53989592012).jpg'),
       photo('seat-ibiza-benzin', 2, 'rear', 'Charles from Port Chester, New York', 'CC BY 2.0', 'Seat_Ibiza_FR_(2019)_(53990488771).jpg'),
@@ -148,6 +162,7 @@ export const fleet = [
         'The modern Ibiza with an economical diesel engine — ideal when you plan to cover more miles. Low fuel consumption and a comfortable ride on longer trips too.',
     },
     features: STANDARD_FEATURES,
+    profile: profile('seat-ibiza-dizel', 'Trop86', 'CC0', 'Seat_Ibiza_112434.jpg', 'front-side'),
     images: [
       photo('seat-ibiza-dizel', 1, 'front', 'Charles from Port Chester, New York', 'CC BY 2.0', 'Seat_Ibiza_FR_(2019)_(53989592012).jpg'),
       photo('seat-ibiza-dizel', 2, 'rear', 'Charles from Port Chester, New York', 'CC BY 2.0', 'Seat_Ibiza_FR_(2019)_(53989592017).jpg'),
@@ -182,6 +197,7 @@ export const fleet = [
         'The legendary Golf — roomy, quiet and reliable, with an economical diesel engine. A proven choice for the city and for trips across Serbia.',
     },
     features: STANDARD_FEATURES,
+    profile: profile('vw-golf-7', 'Robert Basic', 'CC BY-SA 2.0', 'VW_Golf_7_Blue_(11049935794).jpg'),
     images: [
       photo('vw-golf-7', 1, 'front', 'M 93', 'CC BY-SA 3.0 DE', 'VW_Golf_1.6_TDI_BlueMotion_Technology_Comfortline_(VII)_%E2%80%93_Frontansicht,_31._Dezember_2012,_D%C3%BCsseldorf.jpg', '95% 50%'),
       photo('vw-golf-7', 2, 'rear', 'M 93', 'CC BY-SA 3.0 DE', 'VW_Golf_1.6_TDI_BlueMotion_Technology_Comfortline_(VII)_%E2%80%93_Heckansicht,_31._Dezember_2012,_D%C3%BCsseldorf.jpg'),
@@ -227,6 +243,7 @@ export const fleet = [
       'Kamera za vožnju unazad',
       'Grejanje sedišta',
     ],
+    profile: profile('vw-golf-8', 'Vauxford', 'CC BY-SA 4.0', '2020_Volkswagen_Golf_Style_1.5_Side.jpg'),
     images: [
       photo('vw-golf-8', 1, 'front', 'Alexander-93', 'CC BY-SA 4.0', 'Volkswagen_Golf_VIII_Facelift_IMG_9440.jpg'),
       photo('vw-golf-8', 2, 'rear', 'Alexander-93', 'CC BY-SA 4.0', 'Volkswagen_Golf_VIII_Facelift_IMG_9457.jpg'),
@@ -272,6 +289,7 @@ export const fleet = [
       'Kamera za vožnju unazad',
       'LED farovi',
     ],
+    profile: profile('vw-tiguan', 'DanielPrzygoda', 'CC BY-SA 4.0', 'Tiguan-fl-2020-seitenansicht.jpg'),
     images: [
       photo('vw-tiguan', 1, 'front', 'M 93', 'CC BY-SA 3.0 DE', 'VW_Tiguan_Life_(II,_Facelift)_%E2%80%93_f_03012021.jpg'),
       photo('vw-tiguan', 2, 'rear', 'M 93', 'CC BY-SA 3.0 DE', 'VW_Tiguan_Life_(II,_Facelift)_%E2%80%93_h_03012021.jpg'),
@@ -314,6 +332,7 @@ export const fleet = [
       'Senzori za parkiranje',
       'LED farovi',
     ],
+    profile: profile('volvo-v60', 'Norbert Aepli, Switzerland', 'CC BY 4.0', '2018-03-06_Geneva_Motor_Show_2483.JPG'),
     images: [
       photo('volvo-v60', 1, 'front', 'Elise240SX', 'CC BY-SA 4.0', '2020_Volvo_V60_R-Design_in_Bursting_Blue_Metallic,_front_right,_2024-10-03.jpg', '80% 50%'),
       photo('volvo-v60', 2, 'rear', 'Elise240SX', 'CC BY-SA 4.0', '2020_Volvo_V60_R-Design_in_Bursting_Blue_Metallic,_rear_right,_2024-10-03.jpg'),
@@ -358,6 +377,7 @@ export const fleet = [
       'LED farovi',
       'Ambijentalno osvetljenje',
     ],
+    profile: profile('audi-a6', 'Elise240SX', 'CC BY-SA 4.0', '2019_Audi_A6_55_TFSI_Quattro_Progressiv_Quattro_S-Line_in_Daytona_Grey_Pearlescent,_Rear_Right,_11-25-2022.jpg'),
     images: [
       photo('audi-a6', 1, 'front', 'Alexander-93', 'CC BY-SA 4.0', 'Audi_A6_C8_IMG_0079.jpg'),
       photo('audi-a6', 2, 'rear', 'Alexander-93', 'CC BY-SA 4.0', 'Audi_A6_C8_IMG_0081.jpg'),

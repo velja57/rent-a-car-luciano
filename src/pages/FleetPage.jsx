@@ -2,8 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 import CallNotice from '../components/CallNotice';
 import DateRangeFields from '../components/DateRangeFields';
 import DiscountLadder from '../components/DiscountLadder';
-import FleetCard from '../components/FleetCard';
 import FleetFilters from '../components/FleetFilters';
+import FleetRow from '../components/FleetRow';
 import ReservationModal from '../components/ReservationModal';
 import ResponseTime from '../components/ResponseTime';
 import { fleet } from '../data/fleet';
@@ -132,13 +132,12 @@ export default function FleetPage() {
         </div>
 
         {visible.length > 0 ? (
-          <ul className="fleet__grid">
+          <ul className="fleet-rows">
             {visible.map((car, i) => (
-              <FleetCard
+              <FleetRow
                 key={car.id}
                 car={car}
                 index={i}
-                total={visible.length}
                 dates={{ pickup, ret, days }}
                 availability={availabilityReady ? availability.byId[car.id] : undefined}
                 checking={availability.status === 'checking'}
