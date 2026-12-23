@@ -980,6 +980,36 @@ begin
   ok := ok and (res ->> 'days')::int = 1 and (res ->> 'total')::numeric = 40;
   total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('cena po pravilu 24 h (10:00 -> 11:00 = 2 dana, 10:30 = 1 dan) [%s]', res)); end if;
 
+  -- Kraći najam nikad nije skuplji od dužeg (40 €: 14+ dana 32 €, 30+ dana 28 € = 840 €).
+  if (select array_agg(min_days || ':' || discount_percent order by min_days) from discount_tiers) = array['1:0', '3:10', '7:15', '14:20', '30:30'] then
+    res := price_quote('test-vozilo-vreme', '2095-03-01', '2095-03-28');
+    ok := (res ->> 'days')::int = 27 and (res ->> 'rental_total')::numeric = 840 and (res ->> 'total')::numeric = 840
+      and (res ->> 'daily_rate')::numeric = 31.11 and (res ->> 'discount_percent')::int = 22
+      and (price_quote('test-vozilo-vreme', '2095-03-01', '2095-03-27') ->> 'total')::numeric = 832
+      and (price_quote('test-vozilo-vreme', '2095-03-01', '2095-03-30', array['airport']) ->> 'total')::numeric = 840
+      and (price_quote('test-vozilo-vreme', '2095-03-01', '2095-03-31') ->> 'total')::numeric = 840;
+    total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('27–29 dana se naplaćuje kao 30 [%s]', res)); end if;
+
+    -- Admin: cena iz cenovnika (31,11 €/dan) čuva tačan najam, i posle izmene
+    -- napomene kad se cenovnik u međuvremenu promeni; ručna cena se množi.
+    res := reservation_price('test-vozilo-vreme', '2095-03-01', '2095-03-28', null, 31.11, 0);
+    ok := (res ->> 'total')::numeric = 840 and (res ->> 'matches_price_list')::boolean;
+    res := reservation_price('test-vozilo-vreme', '2095-03-01', '2095-03-28', null, 31, 0);
+    ok := ok and (res ->> 'total')::numeric = 837 and not (res ->> 'matches_price_list')::boolean;
+    total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('admin: najam po ceni praga ostaje tačan [%s]', res)); end if;
+
+    perform set_config('request.jwt.claims', json_build_object('role', 'authenticated', 'email', (select email from admin_users limit 1))::text, true);
+    res := admin_create_reservation('test-vozilo-vreme', 'Test', 'Prag Cene', '+381601112299', '2095-03-01', '2095-03-28', 'Batajnica', p_daily_rate => 31.11, p_extras_total => 0);
+    ok := (res ->> 'success')::boolean;
+    update price_list set price_per_day = 50 where car_id = 'test-vozilo-vreme';
+    res := admin_update_reservation((select id from reservations where customer_name = 'Prag Cene'), 'test-vozilo-vreme', 'Test', 'Prag Cene', '+381601112299', '2095-03-01', '2095-03-28', 'Batajnica', p_note => 'x', p_daily_rate => 31.11, p_extras_total => 30, p_extras => array['cross-border']);
+    ok := ok and (res ->> 'success')::boolean
+      and exists (select 1 from reservations where customer_name = 'Prag Cene' and rental_total = 840 and total_price = 870 and daily_rate = 31.11);
+    total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('admin: izmena rezervacije ne menja najam za cent [%s]', res)); end if;
+    update price_list set price_per_day = 40 where car_id = 'test-vozilo-vreme';
+    delete from reservations where customer_name = 'Prag Cene';
+  end if;
+
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   set local role anon;
 

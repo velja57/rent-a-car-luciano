@@ -1,7 +1,6 @@
 import { useI18n } from '../i18n';
 import CheckIcon from './CheckIcon';
 import {
-  discountPercent,
   formatEur,
   formatNumber,
   formatRsd,
@@ -90,7 +89,7 @@ export function CardPrice({ car, days }) {
     <div className="fleet-card__price">
       <span className="fleet-card__price-label">
         {t.card.total(days, t.days(days))}
-        {period.tier.discount > 0 && <span className="fleet-card__discount">−{discountPercent(period.tier)}%</span>}
+        {period.discount > 0 && <span className="fleet-card__discount">−{period.discount}%</span>}
       </span>
       <span className="fleet-card__price-main">
         <span className="fleet-card__price-value">{formatEur(period.total, lang)}</span>

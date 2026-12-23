@@ -47,6 +47,8 @@ export default {
 
   common: {
     perDay: '/ dan',
+    // Najam po ceni sledećeg praga popusta (npr. 27–29 dana plaća se kao 30).
+    pricedAs: (days) => `Plaćaš isto kao za ${days} dana.`,
     close: 'Zatvori',
     reserveNow: 'Rezerviši odmah',
     noDeposit: 'Bez depozita',

@@ -21,7 +21,7 @@ export function isWorkingNow(now = new Date()) {
     hour < WORKING_HOURS.to
   );
 }
-import { discountPercent, formatDate, formatEur, formatRsd, quote } from './pricing';
+import { formatDate, formatEur, formatRsd, quote } from './pricing';
 import { billableDays } from './rentalTimes';
 
 export function whatsappUrl(text) {
@@ -35,7 +35,7 @@ export function priceLine(t, lang, q) {
     days: q.days,
     daysWord: t.days(q.days),
     rate: formatEur(q.rate, lang),
-    discount: discountPercent(q.tier),
+    discount: q.discount,
     rental: formatEur(q.rental, lang),
     extras: q.extras.map((e) => `${t.extras[e.id]} ${e.cost ? formatEur(e.cost, lang) : t.reservation.free}`),
     total: formatEur(q.total, lang),

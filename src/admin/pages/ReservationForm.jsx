@@ -266,13 +266,22 @@ export default function ReservationForm() {
   const unknownCar = editing && original && !vehicleById(original.car_id);
   const pastPickup = !editing && form.pickupDate && form.pickupDate < todayBelgrade();
 
-  // Obračun kao u bazi: najam = cena po danu × dani, ukupno = najam + dodaci.
+  // Obračun kao u bazi: najam = cena po danu × dani, ukupno = najam + dodaci. Cena
+  // po danu iz cenovnika ili iz same rezervacije može biti zaokružena na cent (npr.
+  // 27–29 dana po ceni za 30), pa se tada uzima tačan najam umesto množenja.
   const setPrice = (field) => (e) => {
     setPriceTouched(true);
     set(field)(e);
   };
   const priced = form.dailyRate !== '' && Number.isFinite(Number(form.dailyRate)) && days > 0;
-  const rentalCents = priced ? toCents(form.dailyRate) * days : 0;
+  const hasRate = (rate) => rate != null && toCents(form.dailyRate) === toCents(rate);
+  const exactRental =
+    editing && original?.rental_total != null && original.rental_days === days && hasRate(original.daily_rate)
+      ? original.rental_total
+      : suggestion?.days === days && hasRate(suggestion.daily_rate)
+        ? suggestion.rental_total
+        : null;
+  const rentalCents = !priced ? 0 : exactRental !== null ? toCents(exactRental) : toCents(form.dailyRate) * days;
   const extrasCents = form.extrasTotal === '' ? 0 : toCents(form.extrasTotal) || 0;
   const matchesSuggestion =
     suggestion && priced && toCents(form.dailyRate) === toCents(suggestion.daily_rate) && extrasCents === toCents(suggestion.extras_total);

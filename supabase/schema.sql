@@ -88,7 +88,8 @@ end $$;
 --   discount_percent  popust za dužinu najma
 --   daily_rate        cena po danu koja se naplaćuje
 --   rental_days       broj dana (vraćanje − preuzimanje, isto kao na sajtu)
---   rental_total      najam = daily_rate × rental_days
+--   rental_total      najam = daily_rate × rental_days (kad je cena ograničena
+--                     sledećim pragom popusta, daily_rate je zaokružena na cent)
 --   extras_total      dodaci ukupno
 --   total_price       najam + dodaci (kolona iznad)
 --   price_source      price_list = izračunala baza po cenovniku, admin = cenu
@@ -384,6 +385,9 @@ grant execute on function get_price_list() to anon, authenticated;
 -- broj dana po pravilu 24 h (rental_days_between; bez vremena = vraćanje −
 -- preuzimanje); popust po dužini najma; cena po danu se zaokružuje na ceo evro;
 -- dodatak "po danu" × broj dana, "po najmu" jednom.
+-- Kraći najam nikad nije skuplji od dužeg: ako bi najam koštao više nego od
+-- sledećeg praga popusta (npr. 27–29 dana prema 30), naplaćuje se iznos tog
+-- praga, a cena po danu i popust su tada preračunati iz tog iznosa.
 -- Vraća null ako vozilo nije u cenovniku ili datumi nisu ispravni.
 drop function if exists price_quote(text, date, date, text[]);
 create or replace function price_quote(
@@ -404,6 +408,8 @@ declare
   base_price integer;
   pct integer;
   rate numeric;
+  rental numeric;
+  cap numeric;
   extras_sum numeric;
   extra_ids text[];
 begin
@@ -416,6 +422,15 @@ begin
   end if;
   pct := coalesce((select discount_percent from discount_tiers where min_days <= n_days order by min_days desc limit 1), 0);
   rate := round(base_price * (100 - pct) / 100.0);
+  rental := rate * n_days;
+  select min(round(base_price * (100 - t.discount_percent) / 100.0) * t.min_days) into cap
+  from discount_tiers t
+  where t.min_days > n_days;
+  if cap < rental then
+    rental := cap;
+    rate := round(rental / n_days, 2);
+    pct := round(100 - rental * 100 / (base_price * n_days));
+  end if;
   -- Puno kasko ima cenu po vozilu (price_list.full_cover_price); ostali dodaci opštu.
   select coalesce(sum(case when x.per = 'day' then x.price * n_days else x.price end), 0), coalesce(array_agg(x.id order by x.sort, x.id), '{}')
   into extras_sum, extra_ids
@@ -434,10 +449,10 @@ begin
     'discount_percent', pct,
     'daily_rate', rate,
     'days', n_days,
-    'rental_total', rate * n_days,
+    'rental_total', rental,
     'extras', to_jsonb(extra_ids),
     'extras_total', extras_sum,
-    'total', rate * n_days + extras_sum
+    'total', rental + extras_sum
   );
 end;
 $$;
@@ -1204,7 +1219,9 @@ $$;
 
 -- Cena rezervacije iz admin panela: admin zadaje cenu po danu i iznos dodataka
 -- (forma ih predlaže po cenovniku), a najam i ukupno računa baza:
--- najam = cena po danu × broj dana, ukupno = najam + dodaci.
+-- najam = cena po danu × broj dana, ukupno = najam + dodaci. Ako je zadata cena
+-- po danu iz cenovnika, uzima se najam iz cenovnika (cena po danu može biti
+-- zaokružena na cent, vidi price_quote).
 -- Vraća { priced: false } kad cena nije zadata, { error } kad je neispravna.
 drop function if exists reservation_price(text, date, date, text[], numeric, numeric);
 create or replace function reservation_price(
@@ -1237,6 +1254,9 @@ begin
   rate := round(p_daily_rate, 2);
   extras_sum := round(coalesce(p_extras_total, 0), 2);
   rental := round(rate * n_days, 2);
+  if rate = (q ->> 'daily_rate')::numeric then
+    rental := (q ->> 'rental_total')::numeric;
+  end if;
   if rate < 0 or rate > 10000 or extras_sum < 0 or rental + extras_sum > 100000 then
     return jsonb_build_object('error', 'invalid_price');
   end if;
@@ -1418,6 +1438,19 @@ begin
   select * into prev from reservations where id = p_id for update;
   if not found then
     return jsonb_build_object('success', false, 'reason', 'not_found');
+  end if;
+
+  -- Ista cena po danu i isti broj dana -> najam ostaje tačno kao u rezervaciji
+  -- (cena po danu može biti zaokružena na cent, pa se ne množi ponovo).
+  if priced
+    and prev.rental_total is not null
+    and prev.daily_rate = (price ->> 'daily_rate')::numeric
+    and prev.rental_days = (price ->> 'rental_days')::integer
+  then
+    price := price || jsonb_build_object(
+      'rental_total', prev.rental_total,
+      'total', prev.rental_total + (price ->> 'extras_total')::numeric
+    );
   end if;
 
   -- Cena po danu i dodaci nepromenjeni -> zadržava se poreklo cene (npr. cenovnik

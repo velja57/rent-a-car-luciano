@@ -47,6 +47,7 @@ export default {
 
   common: {
     perDay: '/ day',
+    pricedAs: (days) => `You pay the same as for ${days} days.`,
     close: 'Close',
     reserveNow: 'Book now',
     noDeposit: 'No deposit',

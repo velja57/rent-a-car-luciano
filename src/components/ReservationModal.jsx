@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { EXTRAS, MAX_ADVANCE_MONTHS, MAX_ONLINE_DAYS, PHONE_DISPLAY, PHONE_HREF } from '../data/rental';
 import { dictionaries, useI18n } from '../i18n';
 import { bookingMessage, isWorkingNow, priceLine, questionMessage, whatsappUrl } from '../lib/contact';
-import { discountPercent, extraPrice, formatDate, formatEur, formatRsd, quote, rentalDays, todayISO } from '../lib/pricing';
+import { extraPrice, formatDate, formatEur, formatRsd, quote, rentalDays, todayISO } from '../lib/pricing';
 import { billableDays, defaultPickupTime, defaultReturnTime, graceUntil, isWorkday, pickupSlots, returnSlots } from '../lib/rentalTimes';
 import { isSupabaseConfigured, rpc } from '../lib/supabaseRpc';
 import { useBookedDates } from '../lib/useBookedDates';
@@ -687,8 +687,8 @@ export default function ReservationModal({
                   <div className="reservation-summary__row">
                     <span>
                       {r.summaryRental(days, t.days(days), formatEur(priceQuote.rate, lang))}
-                      {priceQuote.tier.discount > 0 && (
-                        <em className="reservation-summary__discount">−{discountPercent(priceQuote.tier)}%</em>
+                      {priceQuote.discount > 0 && (
+                        <em className="reservation-summary__discount">−{priceQuote.discount}%</em>
                       )}
                     </span>
                     <span>{formatEur(priceQuote.rental, lang)}</span>
@@ -709,6 +709,9 @@ export default function ReservationModal({
                       <small>≈ {formatRsd(priceQuote.total, lang)}</small>
                     </span>
                   </div>
+                  {priceQuote.pricedAs && (
+                    <p className="reservation-summary__note">{t.common.pricedAs(priceQuote.pricedAs)}</p>
+                  )}
                   {priceQuote.savings > 0 && (
                     <p className="reservation-summary__note reservation-summary__note--save">
                       {r.summarySavings(formatEur(priceQuote.savings, lang))}

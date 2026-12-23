@@ -146,6 +146,7 @@ function VehicleDetails({ rawCar }) {
                     {v.perDayRsd(formatEur(period.rate, lang), formatRsd(period.total, lang))}
                     {period.savings > 0 && v.savings(formatEur(period.savings, lang))}
                   </span>
+                  {period.pricedAs && <span className="vehicle-panel__price-sub">{t.common.pricedAs(period.pricedAs)}</span>}
                 </>
               ) : (
                 <>

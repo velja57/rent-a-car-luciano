@@ -57,9 +57,22 @@ export function extraPrice(extra, car) {
   return extra.price;
 }
 
+// Kraći najam nikad nije skuplji od dužeg: ako bi koštao više nego od sledećeg
+// praga popusta (npr. 27–29 dana prema 30), naplaćuje se iznos tog praga. Vraća
+// taj iznos i broj dana praga, ili null. Isto pravilo kao price_quote u bazi.
+function longerTierCap(car, days, rental) {
+  return DISCOUNT_TIERS.filter((t) => t.minDays > days)
+    .map((t) => ({ days: t.minDays, rental: dailyRate(car, t.minDays) * t.minDays }))
+    .reduce((best, c) => (c.rental < (best?.rental ?? rental) ? c : best), null);
+}
+
+// pricedAs: broj dana po čijoj ceni se naplaćuje (npr. 30), inače null; tada su
+// rate i discount preračunati iz iznosa najma.
 export function quote(car, days, extraIds = []) {
-  const rate = dailyRate(car, days);
-  const rental = rate * days;
+  const fullRental = dailyRate(car, days) * days;
+  const cap = longerTierCap(car, days, fullRental);
+  const rental = cap ? cap.rental : fullRental;
+  const rate = cap ? Math.round((rental * 100) / days) / 100 : dailyRate(car, days);
   const extras = EXTRAS.filter((e) => extraIds.includes(e.id)).map((e) => {
     const price = extraPrice(e, car);
     return { ...e, price, cost: e.per === 'day' ? price * days : price };
@@ -68,7 +81,8 @@ export function quote(car, days, extraIds = []) {
   return {
     days,
     rate,
-    tier: tierFor(days),
+    discount: cap ? Math.round(100 - (rental * 100) / (car.pricePerDay * days)) : discountPercent(tierFor(days)),
+    pricedAs: cap ? cap.days : null,
     rental,
     savings: car.pricePerDay * days - rental,
     extras,
@@ -78,7 +92,7 @@ export function quote(car, days, extraIds = []) {
 }
 
 export function formatNumber(n, lang = 'sr') {
-  return n.toLocaleString(LOCALES[lang]);
+  return n.toLocaleString(LOCALES[lang], Number.isInteger(n) ? undefined : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 // 315€ na srpskom, €315 na engleskom.
