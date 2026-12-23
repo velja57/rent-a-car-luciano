@@ -5,8 +5,9 @@ import { CardDeposit, CardPrice, CardStatus, CarProfile, cardSpecs, SpecIcon } f
 
 // car: originalni podaci (prevodi se ovde, za prikaz). availability: true/false
 // kad je provera gotova, undefined kad nema datuma ili provera još traje (checking = true).
-// eager: slika je među prvima na ekranu, pa se učitava odmah.
-export default function FleetCard({ car: rawCar, dates, availability, checking, onReserve, eager = false }) {
+// eager: slika je među prvima na ekranu, pa se učitava odmah. heading: nivo naslova
+// kartice (na početnoj h2, jer je iznad samo h1).
+export default function FleetCard({ car: rawCar, dates, availability, checking, onReserve, eager = false, heading: Heading = 'h3' }) {
   const { lang, t, paths, localize } = useI18n();
   const car = localize(rawCar);
 
@@ -46,9 +47,9 @@ export default function FleetCard({ car: rawCar, dates, availability, checking, 
       </Link>
 
       <div className="fleet-card__body">
-        <h3 className="fleet-card__name">
+        <Heading className="fleet-card__name">
           <Link to={detailsHref}>{car.name}</Link>
-        </h3>
+        </Heading>
         <p className="fleet-card__engine">
           {car.engine} · {car.power} {t.powerUnit} · {t.year(car.year)}
         </p>

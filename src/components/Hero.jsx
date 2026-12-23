@@ -159,6 +159,7 @@ export default function Hero() {
                 checking={availability.status === 'checking'}
                 onReserve={openReservation}
                 eager={i < PREVIEW_COUNT}
+                heading="h2"
               />
             ))}
           </ul>
