@@ -37,7 +37,7 @@ export const TIME_SLOTS = (() => {
   return slots;
 })();
 
-// Radni dan (pon–pet) — samo tada se preko sajta preuzima i vraća.
+// Dan kada se preko sajta preuzima i vraća vozilo (RENTAL_HOURS.weekdays).
 export function isWorkday(date) {
   const weekday = new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
   return RENTAL_HOURS.weekdays.includes(weekday);
@@ -100,7 +100,7 @@ export function nowInBelgrade() {
   return minutesAt(`${parts.year}-${parts.month}-${parts.day}`, `${parts.hour}:${parts.minute}`);
 }
 
-// Slobodna vremena preuzimanja tog dana: radni dan, nije prošlo i nije u tuđem terminu.
+// Slobodna vremena preuzimanja tog dana: nije prošlo i nije u tuđem terminu.
 export function pickupSlots(date, booked, now = nowInBelgrade()) {
   if (!date || !isWorkday(date)) return [];
   const spans = booked.map(reservationSpan);

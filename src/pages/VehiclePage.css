@@ -241,6 +241,13 @@
   border-color: transparent;
 }
 
+.vehicle-badge svg {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+
 .vehicle-badge--ok {
   color: var(--color-highlight);
   background: var(--color-highlight-soft);
@@ -490,7 +497,61 @@
   flex-basis: calc((100% - 2 * 22px) / 3);
 }
 
+/* Traka sa cenom i dugmetom uz donju ivicu (VehicleBar.jsx), samo telefon i tablet. */
+.vehicle-bar {
+  display: none;
+}
+
 @media (max-width: 1000px) {
+  .vehicle-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px max(18px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px))
+      max(18px, env(safe-area-inset-left, 0px));
+    background: var(--color-header-open);
+    border-top: 1px solid var(--color-border-strong);
+    animation: vehicleBarIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vehicle-bar__price {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .vehicle-bar__price span {
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+  }
+
+  .vehicle-bar__price strong {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-price);
+    white-space: nowrap;
+  }
+
+  .vehicle-bar__cta {
+    width: auto;
+    min-width: 150px;
+    margin: 0;
+    padding: 14px 24px;
+  }
+
+  @keyframes vehicleBarIn {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
   /* minmax(0, …): kolona ne sme da se raširi zbog minimalne širine polja za datum */
   .vehicle-page__top {
     grid-template-columns: minmax(0, 1fr);

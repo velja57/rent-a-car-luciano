@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isSupabaseConfigured, supabase } from './supabaseClient';
+import { isSupabaseConfigured, rpc } from './supabaseRpc';
 
 // Zauzeti termini jednog vozila ([{ pickup_date, return_date }], bez ličnih
 // podataka) — za precrtavanje dana u kalendaru. Ako funkcija get_booked_dates
@@ -12,7 +12,7 @@ export function useBookedDates(carId, version = 0) {
   useEffect(() => {
     if (!isSupabaseConfigured || !carId) return undefined;
     let cancelled = false;
-    supabase.rpc('get_booked_dates', { p_car_id: carId }).then(({ data, error }) => {
+    rpc('get_booked_dates', { p_car_id: carId }).then(({ data, error }) => {
       if (!cancelled && !error && Array.isArray(data)) setRanges(data);
     });
     return () => {

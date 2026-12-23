@@ -329,13 +329,19 @@
   }
 }
 
-/* Najuži telefoni: bez ikonice, da datum i oznaka stanu celi. */
-@media (max-width: 340px) {
+/* Uži telefoni: bez ikonice, da datum i oznaka stanu celi. */
+@media (max-width: 380px) {
   .date-range__field {
     padding-right: 11px;
   }
 
   .date-range__field svg {
     display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .date-range__value {
+    font-size: 13px;
   }
 }

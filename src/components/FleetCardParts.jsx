@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n';
+import CheckIcon from './CheckIcon';
 import {
   discountPercent,
   formatEur,
@@ -63,6 +64,7 @@ export function CarProfile({ car, className, sizes, eager }) {
       height="520"
       alt={`${car.name} — ${t.views[view]}`}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       decoding="async"
     />
   );
@@ -119,7 +121,13 @@ export function CardDeposit({ car }) {
   const { lang, t } = useI18n();
   return (
     <p className={`fleet-card__deposit${car.deposit ? '' : ' fleet-card__deposit--none'}`}>
-      {car.deposit ? t.common.deposit(formatEur(car.deposit, lang)) : `✓ ${t.common.noDeposit}`}
+      {car.deposit ? (
+        t.common.deposit(formatEur(car.deposit, lang))
+      ) : (
+        <>
+          <CheckIcon /> {t.common.noDeposit}
+        </>
+      )}
     </p>
   );
 }

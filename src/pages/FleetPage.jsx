@@ -13,7 +13,7 @@ import { whatsappUrl } from '../lib/contact';
 import { useCallNotice } from '../lib/useCallNotice';
 import { discountPercent, formatEur, lowestRate, MAX_DISCOUNT_PERCENT, rentalDays, tierFor } from '../lib/pricing';
 import { graceUntil } from '../lib/rentalTimes';
-import { isSupabaseConfigured } from '../lib/supabaseClient';
+import { isSupabaseConfigured } from '../lib/supabaseRpc';
 import { useAvailability } from '../lib/useAvailability';
 import { ALL_CAR_IDS, useFleetFilters } from '../lib/useFleetFilters';
 import { usePageMeta } from '../lib/usePageMeta';

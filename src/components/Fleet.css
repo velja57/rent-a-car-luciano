@@ -122,7 +122,6 @@
 }
 
 .fleet-card {
-  --delay: 0ms;
   position: relative;
   isolation: isolate;
   flex: 0 1 calc((100% - 3 * 22px) / 4);
@@ -133,19 +132,10 @@
   background: var(--gradient-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  opacity: 0;
-  transform: translateY(26px);
   transition:
-    opacity 0.7s var(--fleet-ease) var(--delay),
-    transform 0.7s var(--fleet-ease) var(--delay),
     translate 0.35s var(--fleet-ease),
     border-color 0.25s ease,
     box-shadow 0.25s ease;
-}
-
-.fleet-card--visible {
-  opacity: 1;
-  transform: none;
 }
 
 /* Reflektor koji prati kursor */
@@ -336,15 +326,7 @@
   padding: 16px 20px 20px;
 }
 
-.fleet-card__index {
-  font-family: var(--fleet-label-font);
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--color-eyebrow);
-}
-
 .fleet-card__name {
-  margin-top: 6px;
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -369,7 +351,7 @@
 }
 
 .fleet-card__specs {
-  margin: 16px 0 0;
+  margin: 16px 0;
   padding: 14px 0 0;
   list-style: none;
   display: grid;
@@ -416,57 +398,6 @@
   font-weight: 600;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-/* Merač snage */
-.fleet-card__meter {
-  margin: 16px 0 18px;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--fleet-label-font);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-.fleet-card__meter-track {
-  position: relative;
-  height: 6px;
-  overflow: hidden;
-  background: var(--color-fill-strong);
-  border-radius: 999px;
-}
-
-.fleet-card__meter-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--brand-royal), var(--brand-electric) 45%, var(--brand-cyan));
-  transition: width 1.2s var(--fleet-ease) calc(var(--delay) + 250ms);
-}
-
-/* Segmenti preko trake */
-.fleet-card__meter-fill::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 5px, var(--color-surface-solid) 5px 7px);
-}
-
-.fleet-card--visible .fleet-card__meter-fill {
-  width: var(--fill);
-}
-
-.fleet-card__meter-value {
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--color-text);
 }
 
 .fleet-card__footer {
@@ -541,7 +472,15 @@
 }
 
 .fleet-card__deposit--none {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--color-highlight);
+}
+
+.fleet-card__deposit svg {
+  width: 15px;
+  height: 15px;
 }
 
 .fleet-card__actions {

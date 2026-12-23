@@ -120,12 +120,6 @@
 
 .hero-search .fleet-card {
   flex: 0 1 calc((100% - 2 * 22px) / 3);
-  opacity: 1;
-  transform: none;
-}
-
-.hero-search .fleet-card__specs {
-  margin-bottom: 16px;
 }
 
 .hero-search__grid--preview .fleet-card:nth-child(4) {

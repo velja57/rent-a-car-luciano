@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
+import BusinessSchema from './components/BusinessSchema';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ContactWidget from './components/ContactWidget';
@@ -48,6 +49,7 @@ export default function App() {
         </main>
         <Footer />
         <ContactWidget />
+        <BusinessSchema />
       </div>
     </I18nProvider>
   );

@@ -4,7 +4,7 @@ import { companyLine, FACTS, joinList } from './facts';
 // Link u tekstu: [tekst](adresa). Brojke i vozila dolaze iz FACTS (isti podaci kao sajt).
 const f = FACTS;
 const c = f.company;
-const UPDATED = '14. novembar 2026.';
+const UPDATED = '23. decembar 2026.';
 const firm = companyLine({ pib: 'PIB', mb: 'matični broj' });
 const olderCars = joinList(f.olderDriverCars.map((car) => `${car.name} (${car.minAge} godina)`), 'i');
 const depositCars = joinList(f.depositCars.map((car) => `${car.name} (${car.deposit} €)`), 'i');
@@ -40,7 +40,7 @@ export const terms = {
       id: 'preuzimanje',
       title: 'Preuzimanje i vraćanje vozila',
       blocks: [
-        `Preko sajta se vozilo preuzima i vraća radnim danima (ponedeljak–petak) od ${f.hoursFrom} do ${f.hoursTo} h, na adresi ${c.address}. Drugi termini (vikend, rano jutro, kasno veče) mogući su uz dogovor telefonom, bez doplate.`,
+        `Preko sajta se vozilo preuzima i vraća svakog dana, i vikendom, od ${f.hoursFrom} do ${f.hoursTo} h, na adresi ${c.address}. Drugi termini (rano jutro, kasno veče) mogući su uz dogovor telefonom, bez doplate.`,
         'Vozilo besplatno dovozimo i preuzimamo na aerodromu Nikola Tesla, a po dogovoru i na tvojoj adresi u Beogradu.',
         'Pri preuzimanju zajedno pregledamo vozilo; postojeća oštećenja i nivo goriva upisujemo u ugovor. Ako primetiš oštećenje koje nije upisano, javi nam pre nego što kreneš.',
         'Vozilo se vraća na ugovoreno mesto i u ugovoreno vreme, sa ključevima, dokumentima i opremom koju je imalo pri preuzimanju.',
@@ -232,7 +232,7 @@ export const privacy = {
         [
           'Naši zaposleni koji rade sa rezervacijama, preko zaštićenog administratorskog panela.',
           'Pružaoci usluga koji podatke obrađuju po našem nalogu: Supabase (baza podataka sa rezervacijama), Resend (slanje mejlova potvrde i podsetnika) i Vercel (hosting sajta i anonimna statistika poseta).',
-          'Google: na sajtu se prikazuju Google mapa i Google fontovi; pri njihovom učitavanju Google dobija tvoju IP adresu, a mapa može da postavi Google kolačiće.',
+          'Google: na sajtu se prikazuje Google mapa; pri njenom učitavanju Google dobija tvoju IP adresu i može da postavi svoje kolačiće.',
           'Meta (WhatsApp, Instagram): samo ako nas kontaktiraš preko tih aplikacija; tada važe i njihova pravila privatnosti.',
           'Osiguravajuća društva, servisi i državni organi (policija, sud, poreska uprava): kada je to potrebno zbog štete ili kada to zahteva zakon.',
         ],

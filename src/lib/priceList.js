@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { fleet } from '../data/fleet';
 import { DISCOUNT_TIERS, EXTRAS } from '../data/rental';
 import { refreshPricingConstants } from './pricing';
-import { isSupabaseConfigured, supabase } from './supabaseClient';
+import { isSupabaseConfigured, rpc } from './supabaseRpc';
 
 // Cenovnik (cene vozila, popusti, dodaci) je u bazi — admin ga menja u admin
 // panelu (Vozila), a iznos svake rezervacije računa baza po njemu. Vrednosti u
@@ -33,7 +33,7 @@ let request = null;
 export function loadPriceList({ force = false } = {}) {
   if (!isSupabaseConfigured) return Promise.resolve(false);
   if (force) request = null;
-  request ??= supabase.rpc('get_price_list').then(({ data, error }) => {
+  request ??= rpc('get_price_list').then(({ data, error }) => {
     if (error || !data) {
       request = null;
       return false;

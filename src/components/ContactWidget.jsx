@@ -95,10 +95,25 @@ export default function ContactWidget() {
   const { t } = useI18n();
   const w = t.contactWidget;
   const { notOpened, handleViberClick, closeNotice } = useViberLink();
+  // Samo telefon: ikonice su iza jednog dugmeta, da ne prekrivaju cene i datume.
+  const [open, setOpen] = useState(false);
+  const root = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (e) => e.key === 'Escape' && setOpen(false);
+    const onPointerDown = (e) => !root.current?.contains(e.target) && setOpen(false);
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [open]);
 
   return (
-    <aside className="contact-widget" aria-label={w.label}>
-      <ul className="contact-widget__list">
+    <aside className={`contact-widget${open ? ' contact-widget--open' : ''}`} aria-label={w.label} ref={root}>
+      <ul className="contact-widget__list" id="contact-widget-list">
         <ContactLink
           id="whatsapp"
           name="WhatsApp"
@@ -117,6 +132,22 @@ export default function ContactWidget() {
         />
         <ContactLink id="viber" name="Viber" label={w.viber} href={VIBER_HREF} onClick={handleViberClick} />
       </ul>
+      <button
+        type="button"
+        className="contact-widget__toggle"
+        aria-label={open ? w.close : w.open}
+        aria-expanded={open}
+        aria-controls="contact-widget-list"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+          {open ? (
+            <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+          ) : (
+            <path d="M20 12a8 8 0 01-11.6 7.1L4 20l1-4.2A8 8 0 1120 12zM9 10.5h6M9 13.5h4" strokeLinecap="round" strokeLinejoin="round" />
+          )}
+        </svg>
+      </button>
       <div aria-live="polite">{notOpened && <ViberNotice onClose={closeNotice} />}</div>
     </aside>
   );

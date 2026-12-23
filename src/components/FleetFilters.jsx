@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import { VEHICLE_TYPES } from '../data/fleet';
 import { useI18n } from '../i18n';
 import { FUELS, SORTS, TRANSMISSIONS } from '../lib/useFleetFilters';
 
 // Tip vozila, menjač, gorivo i sortiranje. filters: rezultat useFleetFilters.
+// Na telefonu su menjač, gorivo i sortiranje iza dugmeta, da vozila budu bliže vrhu.
 export default function FleetFilters({ filters }) {
   const { t } = useI18n();
   const f = t.fleetPage;
   const { type, transmission, fuel, sort, setParam } = filters;
+  const [open, setOpen] = useState(false);
+  const chosen = [transmission, fuel, sort !== SORTS[0]].filter(Boolean).length;
 
   return (
     <div className="fleet-filters" role="group" aria-label={f.filtersLabel}>
@@ -32,7 +36,18 @@ export default function FleetFilters({ filters }) {
         ))}
       </div>
 
-      <div className="fleet-filters__selects">
+      <button
+        type="button"
+        className="fleet-filters__toggle"
+        aria-expanded={open}
+        aria-controls="fleet-filters-selects"
+        onClick={() => setOpen((o) => !o)}
+      >
+        {f.moreFilters}
+        {chosen > 0 && <span className="fleet-filters__count">{chosen}</span>}
+      </button>
+
+      <div id="fleet-filters-selects" className={`fleet-filters__selects${open ? ' fleet-filters__selects--open' : ''}`}>
         <label className="fleet-select">
           <span>{f.transmission}</span>
           <select value={transmission} onChange={(e) => setParam('menjac', e.target.value)}>

@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { RENTAL_HOURS } from '../data/rental';
 import { useI18n } from '../i18n';
 import { formatDate, todayISO } from '../lib/pricing';
 import { blockedDays, isWorkday, pickupSlots } from '../lib/rentalTimes';
@@ -25,8 +26,8 @@ function monthGrid(month) {
 // Kalendar za izbor perioda najma. booked: zauzeti termini vozila (datumi i
 // vreme). Precrtani su dani kada se zbog tuđih termina ne može preuzeti (pri
 // izboru preuzimanja), odnosno vratiti vozilo (pri izboru vraćanja); period ne
-// sme da "preskoči" tuđu rezervaciju. Vikendom se preko sajta ne preuzima i ne
-// vraća (samo uz dogovor telefonom). times: { start, end } — polja koja stoje uz
+// sme da "preskoči" tuđu rezervaciju. Dani kojih nema u RENTAL_HOURS.weekdays
+// su samo uz dogovor telefonom. times: { start, end } — polja koja stoje uz
 // datume (vreme preuzimanja/vraćanja). popover: kalendar se otvara preko sadržaja
 // i zatvara klikom van njega ili na Escape.
 export default function DateRangeFields({ pickup, ret, onChange, booked = [], times, popover = false }) {
@@ -192,10 +193,12 @@ export default function DateRangeFields({ pickup, ret, onChange, booked = [], ti
                 {c.legendBooked}
               </span>
             )}
-            <span>
-              <i className="date-calendar__swatch date-calendar__swatch--offday" />
-              {c.legendOffDay}
-            </span>
+            {RENTAL_HOURS.weekdays.length < 7 && (
+              <span>
+                <i className="date-calendar__swatch date-calendar__swatch--offday" />
+                {c.legendOffDay}
+              </span>
+            )}
           </div>
         </div>
       )}

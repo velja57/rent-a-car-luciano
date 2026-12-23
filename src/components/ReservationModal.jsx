@@ -3,14 +3,21 @@ import { createPortal } from 'react-dom';
 import { EXTRAS, MAX_ADVANCE_MONTHS, MAX_ONLINE_DAYS, PHONE_DISPLAY, PHONE_HREF } from '../data/rental';
 import { dictionaries, useI18n } from '../i18n';
 import { bookingMessage, isWorkingNow, priceLine, questionMessage, whatsappUrl } from '../lib/contact';
-import { discountPercent, extraPrice, formatEur, formatRsd, quote, rentalDays, todayISO } from '../lib/pricing';
+import { discountPercent, extraPrice, formatDate, formatEur, formatRsd, quote, rentalDays, todayISO } from '../lib/pricing';
 import { billableDays, defaultPickupTime, defaultReturnTime, graceUntil, isWorkday, pickupSlots, returnSlots } from '../lib/rentalTimes';
-import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
+import { isSupabaseConfigured, rpc } from '../lib/supabaseRpc';
 import { useBookedDates } from '../lib/useBookedDates';
 import { useCallNotice } from '../lib/useCallNotice';
 import CallNotice from './CallNotice';
 import DateRangeFields from './DateRangeFields';
 import ResponseTime from './ResponseTime';
+
+// Gde kupac preuzima vozilo. Aerodrom automatski dodaje i uslugu dostave ("airport"
+// u EXTRAS), pa cena uvek odgovara izboru.
+const PLACES = ['office', 'airport', 'other'];
+
+// Redosled polja u formi — posle neuspešnog slanja fokus ide na prvo pogrešno.
+const FIELD_ORDER = ['dates', 'time', 'location', 'name', 'phone', 'email'];
 
 // Koliko čekamo nakon poslednjeg unosa datuma pre nego što proverimo
 // dostupnost u bazi (da ne pucamo zahtev na svaki pritisak tastera).
@@ -77,7 +84,6 @@ export default function ReservationModal({
   const r = t.reservation;
   const modalRef = useRef(null);
   const closeButtonRef = useRef(null);
-  const firstFieldRef = useRef(null);
   const alternativesRef = useRef(null);
   const bookedRanges = useBookedDates(car.id);
   const startDatesValid =
@@ -93,10 +99,11 @@ export default function ReservationModal({
     returnDate: startDatesValid ? initialReturn : '',
     pickupTime: startDatesValid ? initialPickupTime : '',
     returnTime: startDatesValid ? initialReturnTime : '',
-    location: r.defaultLocation,
+    place: 'office',
+    otherLocation: '',
+    flight: '',
     note: '',
   });
-  const [editingLocation, setEditingLocation] = useState(false);
   const [extraIds, setExtraIds] = useState([]);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
@@ -108,7 +115,9 @@ export default function ReservationModal({
   const workingNow = isWorkingNow();
 
   useEffect(() => {
-    firstFieldRef.current?.focus();
+    // Fokus na prozor, a ne na polje: na telefonu bi se odmah otvorila tastatura
+    // preko datuma koji se biraju prvi.
+    modalRef.current?.focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -142,7 +151,7 @@ export default function ReservationModal({
     if (sent) closeButtonRef.current?.focus();
   }, [sent]);
 
-  // Vreme: nude se samo slobodni termini (radnim danima 08–20, ne u prošlosti,
+  // Vreme: nude se samo slobodni termini (svakog dana 08–20, ne u prošlosti,
   // ne u tuđem terminu + 2 h pripreme). Ako izabrano vreme prestane da važi
   // (promena datuma), forma uzima podrazumevano.
   const pickupOptions = pickupSlots(form.pickupDate, bookedRanges);
@@ -169,10 +178,10 @@ export default function ReservationModal({
       const dates = { p_car_id: car.id, p_pickup: pickupDate, p_return: returnDate };
       let { data, error } =
         pickupTime && returnTime
-          ? await supabase.rpc('is_car_available', { ...dates, p_pickup_time: pickupTime, p_return_time: returnTime })
-          : await supabase.rpc('is_car_available', dates);
+          ? await rpc('is_car_available', { ...dates, p_pickup_time: pickupTime, p_return_time: returnTime })
+          : await rpc('is_car_available', dates);
       // Baza još bez provere po vremenu (schema.sql nije pokrenut) — samo datumi.
-      if (error?.code === 'PGRST202') ({ data, error } = await supabase.rpc('is_car_available', dates));
+      if (error?.code === 'PGRST202') ({ data, error } = await rpc('is_car_available', dates));
       if (cancelled) return;
       if (error) {
         setAvailability('error');
@@ -208,6 +217,18 @@ export default function ReservationModal({
   const toggleExtra = (id) =>
     setExtraIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
+  const setPlace = (place) => {
+    setForm((f) => ({ ...f, place }));
+    setExtraIds((ids) => {
+      const rest = ids.filter((id) => id !== 'airport');
+      return place === 'airport' ? [...rest, 'airport'] : rest;
+    });
+    setErrors((prev) => ({ ...prev, location: undefined }));
+  };
+  // Dostava izabrana uz mesto preuzimanja se ne broji kao dodatak koji je kupac sam čekirao.
+  const optionalExtras = extraIds.length - (form.place === 'airport' ? 1 : 0);
+  const location = { office: r.defaultLocation, airport: r.places.airport, other: form.otherLocation.trim() }[form.place];
+
   // Dan najma = 24 h od preuzimanja; vraćanje do 59 min kasnije se ne računa.
   const days = billableDays(form.pickupDate, pickupTime, form.returnDate, returnTime);
   const extraDay = days > rentalDays(form.pickupDate, form.returnDate);
@@ -236,13 +257,29 @@ export default function ReservationModal({
       next.time = e.time;
     }
 
-    if (!form.location.trim()) {
-      next.location = e.location;
-      setEditingLocation(true);
-    }
+    if (!location) next.location = e.location;
 
     setErrors(next);
-    return Object.keys(next).length === 0;
+    if (Object.keys(next).length === 0) return true;
+    focusFirstError(next);
+    return false;
+  };
+
+  // Dugme za slanje je na dnu duge forme, pa se vraćamo na prvo polje sa greškom.
+  const focusFirstError = (found) => {
+    const wrong = { ...found, dates: found.pickupDate ?? found.returnDate };
+    const field = FIELD_ORDER.find((key) => wrong[key]);
+    requestAnimationFrame(() => {
+      const box = modalRef.current?.querySelector(`[data-field="${field}"]`);
+      box?.scrollIntoView({ block: 'center' });
+      box?.querySelector('input, select, button')?.focus({ preventScroll: true });
+    });
+  };
+
+  // Postavlja grešku koju je vratila baza i vodi kupca na to polje.
+  const showFieldError = (field, message) => {
+    setErrors((prev) => ({ ...prev, [field]: message }));
+    focusFirstError({ [field]: message });
   };
 
   // (2) WhatsApp: kratka gotova poruka sa vozilom, datumima i cenom.
@@ -266,8 +303,9 @@ export default function ReservationModal({
       `${w.phone}: ${form.phone.trim()}`,
       `${w.pickup}: ${[form.pickupDate, pickupTime].filter(Boolean).join(' ')}`,
       `${w.return}: ${[form.returnDate, returnTime].filter(Boolean).join(' ')}`,
-      `${w.location}: ${form.location.trim()}`,
+      `${w.location}: ${location}`,
     ];
+    if (form.place === 'airport' && form.flight.trim()) lines.push(`${r.flight}: ${form.flight.trim()}`);
     if (priceQuote) lines.push(`${w.price}: ${priceLine(t, lang, priceQuote)}`);
     if (form.note.trim()) lines.push(`${w.note}: ${form.note.trim()}`);
     openInNewTab(whatsappUrl(lines.join('\n')));
@@ -286,7 +324,7 @@ export default function ReservationModal({
     }
 
     if (availability === 'unavailable') {
-      setErrors((prev) => ({ ...prev, returnDate: r.errors.unavailable }));
+      showFieldError('returnDate', r.errors.unavailable);
       return;
     }
 
@@ -297,6 +335,7 @@ export default function ReservationModal({
     const sr = dictionaries.sr;
     const ownerNote = [
       form.note.trim(),
+      form.place === 'airport' && form.flight.trim() && `${sr.reservation.flight}: ${form.flight.trim()}`,
       priceQuote && `Iznos: ${priceLine(sr, 'sr', priceQuote)}`,
       lang !== 'sr' && 'Jezik kupca: engleski',
     ]
@@ -313,7 +352,7 @@ export default function ReservationModal({
       p_dob: null,
       p_pickup: form.pickupDate,
       p_return: form.returnDate,
-      p_location: form.location.trim(),
+      p_location: location,
       p_note: ownerNote,
     };
     // Jezik i opis cene idu u mejl potvrde kupcu (na njegovom jeziku). Iznos koji
@@ -326,7 +365,7 @@ export default function ReservationModal({
       p_total_price: priceQuote ? priceQuote.total : null,
       p_extras: extraIds.length > 0 ? extraIds : null,
     };
-    let { data, error } = await supabase.rpc('create_reservation', {
+    let { data, error } = await rpc('create_reservation', {
       ...withPrice,
       p_pickup_time: pickupTime,
       p_return_time: returnTime,
@@ -334,10 +373,10 @@ export default function ReservationModal({
     // Ako SQL izmena iz supabase/schema.sql još nije pokrenuta, funkcija ne zna
     // za nova polja (PGRST202) — rezervacija ide po starom, bez njih.
     if (error?.code === 'PGRST202') {
-      ({ data, error } = await supabase.rpc('create_reservation', withPrice));
+      ({ data, error } = await rpc('create_reservation', withPrice));
     }
     if (error?.code === 'PGRST202') {
-      ({ data, error } = await supabase.rpc('create_reservation', params));
+      ({ data, error } = await rpc('create_reservation', params));
     }
 
     setSubmitting(false);
@@ -350,13 +389,13 @@ export default function ReservationModal({
     if (!data?.success) {
       if (data?.reason === 'unavailable') {
         setAvailability('unavailable');
-        setErrors((prev) => ({ ...prev, returnDate: r.errors.unavailable }));
+        showFieldError('returnDate', r.errors.unavailable);
       } else if (data?.reason === 'too_long') {
-        setErrors((prev) => ({ ...prev, returnDate: r.errors.tooLong(MAX_ONLINE_DAYS) }));
+        showFieldError('returnDate', r.errors.tooLong(MAX_ONLINE_DAYS));
       } else if (data?.reason === 'too_far') {
-        setErrors((prev) => ({ ...prev, pickupDate: r.errors.tooFar(MAX_ADVANCE_MONTHS) }));
+        showFieldError('pickupDate', r.errors.tooFar(MAX_ADVANCE_MONTHS));
       } else if (data?.reason === 'invalid_time') {
-        setErrors((prev) => ({ ...prev, time: r.errors.invalidTime }));
+        showFieldError('time', r.errors.invalidTime);
       } else if (data?.reason === 'too_many') {
         setSubmitError(r.errors.tooMany);
       } else if (data?.reason === 'rate_limited') {
@@ -383,7 +422,7 @@ export default function ReservationModal({
   // fixed overlay zarobilo unutar kartice forme umesto preko celog ekrana.
   return createPortal(
     <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="reservation-title" ref={modalRef}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="reservation-title" tabIndex={-1} ref={modalRef}>
         <button type="button" className="modal__close" aria-label={t.common.close} onClick={onClose} ref={closeButtonRef}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
@@ -400,6 +439,21 @@ export default function ReservationModal({
               <strong>{car.name}</strong>
               {r.successText[1]}
             </p>
+            <dl className="booking-recap">
+              {[
+                [t.common.pickup, r.dateAt(formatDate(form.pickupDate, lang), pickupTime)],
+                [t.common.return, r.dateAt(formatDate(form.returnDate, lang), returnTime)],
+                [r.location, location],
+                priceQuote && [r.recapTotal, formatEur(priceQuote.total, lang)],
+              ]
+                .filter(Boolean)
+                .map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+            </dl>
             <div className="reservation-success__actions">
               <button type="button" className="car-form__more" onClick={openFullWhatsApp}>
                 {r.alsoWhatsapp}
@@ -431,7 +485,7 @@ export default function ReservationModal({
             </button>
 
             <form className="reservation-form booking-form" onSubmit={handleSubmit} noValidate>
-              <div className="reservation-form__field">
+              <div className="reservation-form__field" data-field="dates">
                 <DateRangeFields
                   pickup={form.pickupDate}
                   ret={form.returnDate}
@@ -439,12 +493,14 @@ export default function ReservationModal({
                   booked={bookedRanges}
                 />
                 {(errors.pickupDate || errors.returnDate) && (
-                  <em className="reservation-form__error">{errors.pickupDate ?? errors.returnDate}</em>
+                  <em className="reservation-form__error" role="alert">
+                    {errors.pickupDate ?? errors.returnDate}
+                  </em>
                 )}
               </div>
 
               {datesChosen && (
-                <div className="reservation-form__field">
+                <div className="reservation-form__field" data-field="time">
                   <div className="reservation-form__row reservation-form__row--times">
                     <label className="reservation-form__field">
                       <span>{r.pickupTime}</span>
@@ -477,7 +533,11 @@ export default function ReservationModal({
                   </div>
                   {extraDay && <p className="reservation-form__note">{r.extraDay(graceUntil(pickupTime))}</p>}
                   <p className="reservation-form__note">{r.hoursNote(PHONE_DISPLAY)}</p>
-                  {errors.time && <em className="reservation-form__error">{errors.time}</em>}
+                  {errors.time && (
+                    <em className="reservation-form__error" role="alert">
+                      {errors.time}
+                    </em>
+                  )}
                 </div>
               )}
 
@@ -490,59 +550,115 @@ export default function ReservationModal({
                 </p>
               )}
 
-              <label className="reservation-form__field">
+              <fieldset className="booking-place" data-field="location">
+                <legend>{r.location}</legend>
+                <div className="booking-place__options">
+                  {PLACES.map((place) => (
+                    <label key={place} className="booking-place__option">
+                      <input
+                        type="radio"
+                        name="place"
+                        value={place}
+                        checked={form.place === place}
+                        onChange={() => setPlace(place)}
+                      />
+                      <span>
+                        <strong>{r.places[place]}</strong>
+                        <small>
+                          {place === 'airport'
+                            ? formatExtraPrice(EXTRAS.find((e) => e.id === 'airport'), car, t, lang)
+                            : r.placeHints[place]}
+                        </small>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {form.place === 'airport' && (
+                  <label className="reservation-form__field">
+                    <span>{r.flightLabel}</span>
+                    <input type="text" maxLength={20} autoComplete="off" value={form.flight} onChange={setField('flight')} />
+                  </label>
+                )}
+                {form.place === 'other' && (
+                  <label className="reservation-form__field">
+                    <span>{r.otherLocation}</span>
+                    <input
+                      type="text"
+                      maxLength={200}
+                      autoComplete="street-address"
+                      aria-invalid={Boolean(errors.location)}
+                      value={form.otherLocation}
+                      onChange={(e) => {
+                        setField('otherLocation')(e);
+                        setErrors((prev) => ({ ...prev, location: undefined }));
+                      }}
+                    />
+                  </label>
+                )}
+                {errors.location && (
+                  <em className="reservation-form__error" role="alert">
+                    {errors.location}
+                  </em>
+                )}
+              </fieldset>
+
+              <label className="reservation-form__field" data-field="name">
                 <span>{r.name}</span>
                 <input
-                  ref={firstFieldRef}
                   type="text"
                   autoComplete="name"
+                  aria-invalid={Boolean(errors.name)}
                   maxLength={120}
                   value={form.name}
                   onChange={setField('name')}
                 />
-                {errors.name && <em className="reservation-form__error">{errors.name}</em>}
+                {errors.name && (
+                  <em className="reservation-form__error" role="alert">
+                    {errors.name}
+                  </em>
+                )}
               </label>
 
               <div className="reservation-form__row">
-                <label className="reservation-form__field">
+                <label className="reservation-form__field" data-field="phone">
                   <span>{r.phone}</span>
                   <input
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
+                    aria-invalid={Boolean(errors.phone)}
                     maxLength={40}
                     value={form.phone}
                     onChange={setField('phone')}
                   />
-                  {errors.phone && <em className="reservation-form__error">{errors.phone}</em>}
+                  {errors.phone && (
+                    <em className="reservation-form__error" role="alert">
+                      {errors.phone}
+                    </em>
+                  )}
                 </label>
-                <label className="reservation-form__field">
+                <label className="reservation-form__field" data-field="email">
                   <span>{r.email}</span>
-                  <input type="email" autoComplete="email" maxLength={254} value={form.email} onChange={setField('email')} />
-                  {errors.email && <em className="reservation-form__error">{errors.email}</em>}
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    aria-invalid={Boolean(errors.email)}
+                    maxLength={254}
+                    value={form.email}
+                    onChange={setField('email')}
+                  />
+                  {errors.email && (
+                    <em className="reservation-form__error" role="alert">
+                      {errors.email}
+                    </em>
+                  )}
                 </label>
               </div>
-
-              {editingLocation ? (
-                <label className="reservation-form__field">
-                  <span>{r.location}</span>
-                  <input type="text" maxLength={200} value={form.location} onChange={setField('location')} />
-                  {errors.location && <em className="reservation-form__error">{errors.location}</em>}
-                </label>
-              ) : (
-                <div className="booking-location">
-                  <span className="booking-location__label">{r.location}</span>
-                  <span className="booking-location__value">{form.location}</span>
-                  <button type="button" className="booking-link" onClick={() => setEditingLocation(true)}>
-                    {r.changeLocation}
-                  </button>
-                </div>
-              )}
 
               <details className="booking-more">
                 <summary>
                   {r.more}
-                  {extraIds.length > 0 && <span className="booking-more__count">{extraIds.length}</span>}
+                  {optionalExtras > 0 && <span className="booking-more__count">{optionalExtras}</span>}
                 </summary>
                 <fieldset className="reservation-extras">
                   <legend>{r.extras}</legend>
@@ -551,6 +667,8 @@ export default function ReservationModal({
                       <input
                         type="checkbox"
                         checked={extraIds.includes(extra.id)}
+                        // Dostava je već izabrana gore, uz mesto preuzimanja.
+                        disabled={extra.id === 'airport' && form.place === 'airport'}
                         onChange={() => toggleExtra(extra.id)}
                       />
                       <span className="reservation-extras__label">{t.extras[extra.id]}</span>

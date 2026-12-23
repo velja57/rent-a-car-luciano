@@ -42,10 +42,12 @@ const STANDARD_FEATURES = ['Osiguranje uključeno', 'Automatska klima', 'Central
 
 // view: front | rear | interior | side | front-side — opis slike se pravi iz
 // naziva vozila i prevoda ugla (src/i18n, views).
+// Tri veličine (WebP): 1280, 720 i 640 px; telefon učitava manju.
 function photo(carId, n, view, author, license, file, focus) {
   return {
-    src: `/fleet/${carId}/${n}.jpg`,
-    thumb: `/fleet/${carId}/${n}-sm.jpg`,
+    src: `/fleet/${carId}/${n}.webp`,
+    medium: `/fleet/${carId}/${n}-md.webp`,
+    thumb: `/fleet/${carId}/${n}-sm.webp`,
     view,
     focus,
     credit: { author, license, url: COMMONS + file },
@@ -389,8 +391,6 @@ export const fleet = [
     ],
   },
 ];
-
-export const MAX_POWER = Math.max(...fleet.map((c) => c.power));
 
 // "Dizel (mild hibrid)" -> "Dizel" — za kartice i filter goriva.
 export function fuelKind(car) {

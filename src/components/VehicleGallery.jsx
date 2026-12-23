@@ -4,6 +4,11 @@ import { useI18n } from '../i18n';
 // Minimalni horizontalni pomeraj prsta (px) da bi se prevuklo na sledeću sliku.
 const SWIPE_THRESHOLD_PX = 40;
 
+// Širina glavne slike na stranici vozila (VehiclePage.css).
+const STAGE_SIZES = '(max-width: 1000px) calc(100vw - 48px), 690px';
+
+const srcSetFor = (img) => `${img.medium} 720w, ${img.src} 1280w`;
+
 function pad(n) {
   return String(n).padStart(2, '0');
 }
@@ -18,13 +23,17 @@ export default function VehicleGallery({ car }) {
 
   const step = (dir) => setActive((i) => (i + dir + count) % count);
 
-  // Učitaj sve velike slike odmah, da prelazak u galeriji bude bez čekanja.
+  // Kad se prva slika prikaže, u pozadini se učitavaju i ostale, da prelazak u
+  // galeriji bude bez čekanja, a prva slika ne deli vezu sa njima.
+  const [firstShown, setFirstShown] = useState(false);
   useEffect(() => {
-    car.images.forEach(({ src }) => {
+    if (!firstShown) return;
+    car.images.forEach((image) => {
       const img = new Image();
-      img.src = src;
+      img.sizes = STAGE_SIZES;
+      img.srcset = srcSetFor(image);
     });
-  }, [car]);
+  }, [car, firstShown]);
 
   const onKeyDown = (e) => {
     if (e.key === 'ArrowRight') step(1);
@@ -55,7 +64,16 @@ export default function VehicleGallery({ car }) {
         onTouchEnd={onTouchEnd}
       >
         <img className="vehicle-gallery__backdrop" src={image.thumb} alt="" aria-hidden="true" />
-        <img key={image.src} className="vehicle-gallery__image" src={image.src} alt={altFor(image)} />
+        <img
+          key={image.src}
+          className="vehicle-gallery__image"
+          src={image.src}
+          srcSet={srcSetFor(image)}
+          sizes={STAGE_SIZES}
+          alt={altFor(image)}
+          fetchPriority="high"
+          onLoad={() => setFirstShown(true)}
+        />
         {count > 1 && (
           <>
             <button

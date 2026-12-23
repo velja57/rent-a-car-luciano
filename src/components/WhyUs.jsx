@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { testimonials } from '../data/testimonials';
 import { useI18n } from '../i18n';
 import { perkFacts } from '../lib/perks';
@@ -12,35 +11,16 @@ export default function WhyUs() {
   const { t, lang } = useI18n();
   // Pogodnosti (tekstovi u rečnicima, whyUs.items); cene i brojevi iz cenovnika i flote.
   const items = t.whyUs.items(perkFacts(), (amount) => formatEur(amount, lang));
-  const gridRef = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = gridRef.current;
-    if (!el) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <section id="zasto-mi" className="why-us">
       <div className="container why-us__inner">
         <div className="why-us__panel">
-          <span className="why-us__eyebrow">{t.nav.whyUs}</span>
           <h2 className="why-us__title">{t.whyUs.title}</h2>
           <p className="why-us__subtitle">{t.whyUs.subtitle}</p>
-          <div className={`why-us__grid${visible ? ' why-us__grid--visible' : ''}`} ref={gridRef}>
-            {items.map((item, i) => (
-              <div className="why-us__card" key={item.id} style={{ transitionDelay: `${i * 60}ms` }}>
+          <div className="why-us__grid">
+            {items.map((item) => (
+              <div className="why-us__card" key={item.id}>
                 <PerkIcon name={item.id} className="why-us__icon" />
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>

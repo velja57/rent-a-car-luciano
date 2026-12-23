@@ -154,13 +154,11 @@ export default function Hero() {
               <FleetCard
                 key={car.id}
                 car={car}
-                index={i}
-                total={visible.length}
                 dates={{ pickup, ret, pickupTime, returnTime, days }}
                 availability={availabilityReady ? availability.byId[car.id] : undefined}
                 checking={availability.status === 'checking'}
                 onReserve={openReservation}
-                compact
+                eager={i < PREVIEW_COUNT}
               />
             ))}
           </ul>

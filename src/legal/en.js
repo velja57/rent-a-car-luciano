@@ -3,7 +3,7 @@ import { companyLine, FACTS, joinList } from './facts';
 // Rental terms and privacy policy — English (same content as sr.js).
 const f = FACTS;
 const c = { ...f.company, address: f.company.address.replace('Beograd', 'Belgrade') };
-const UPDATED = '14 November 2026';
+const UPDATED = '23 December 2026';
 const firm = companyLine({ pib: 'tax ID (PIB)', mb: 'registration no. (MB)' }, c.address);
 const olderCars = joinList(f.olderDriverCars.map((car) => `${car.name} (${car.minAge} years)`), 'and');
 const depositCars = joinList(f.depositCars.map((car) => `${car.name} (€${car.deposit})`), 'and');
@@ -39,7 +39,7 @@ export const terms = {
       id: 'pick-up',
       title: 'Pick-up and return',
       blocks: [
-        `Online bookings are picked up and returned on weekdays (Monday–Friday) from ${f.hoursFrom}:00 to ${f.hoursTo}:00 at ${c.address}. Other times (weekends, early morning, late evening) are possible by arrangement over the phone, at no extra charge.`,
+        `Online bookings are picked up and returned every day, weekends included, from ${f.hoursFrom}:00 to ${f.hoursTo}:00 at ${c.address}. Other times (early morning, late evening) are possible by arrangement over the phone, at no extra charge.`,
         'We deliver and collect the car at Nikola Tesla Airport free of charge and, by arrangement, at your address in Belgrade.',
         'At pick-up we inspect the car together and record any existing damage and the fuel level in the rental agreement. If you notice damage that has not been recorded, let us know before you drive off.',
         'Return the car to the agreed place at the agreed time, with the keys, documents and equipment it had at pick-up.',
@@ -231,7 +231,7 @@ export const privacy = {
         [
           'Our staff who handle bookings, through a protected admin panel.',
           'Service providers processing data on our behalf: Supabase (booking database), Resend (sending confirmation and reminder emails) and Vercel (website hosting and anonymous visit statistics).',
-          'Google: the website shows a Google map and uses Google Fonts; when they load, Google receives your IP address, and the map may set Google cookies.',
+          'Google: the website shows a Google map; when it loads, Google receives your IP address and may set its own cookies.',
           'Meta (WhatsApp, Instagram): only if you contact us through these apps; their privacy rules also apply.',
           'Insurers, repair shops and public authorities (police, courts, tax administration): when needed because of damage or when required by law.',
         ],

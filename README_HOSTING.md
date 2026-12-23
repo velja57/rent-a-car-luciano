@@ -63,6 +63,10 @@ Ako imaš svoj domen (npr. lucianorentacar.rs), može da se poveže: Vercel
 projekat → Settings → Domains → Add. Vercel da uputstva za DNS podešavanje
 kod tvog registrara domena. Javi ako imaš domen pa prođemo kroz to zajedno.
 
+Kad se domen poveže, u `index.html` zameni `https://rentacarluciano.vercel.app/og.jpg`
+(dva mesta: `og:image` i `twitter:image`) adresom sa novim domenom. To je slika koja se vidi
+kad se link pošalje na WhatsApp ili Viber.
+
 ## Poznata ograničenja
 
 - Svaki push na `main` ide direktno uživo (nema staging/preview korak

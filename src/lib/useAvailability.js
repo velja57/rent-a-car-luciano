@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isSupabaseConfigured, supabase } from './supabaseClient';
+import { isSupabaseConfigured, rpc } from './supabaseRpc';
 
 // Isto kašnjenje kao u ReservationModal — ne šaljemo upit na svaki klik u kalendaru.
 const AVAILABILITY_DEBOUNCE_MS = 450;
@@ -24,10 +24,10 @@ export function useAvailability(carIds, pickup, ret, pickupTime = '', returnTime
       const ids = idsKey.split(',');
       const checkCar = async (id) => {
         const dates = { p_car_id: id, p_pickup: pickup, p_return: ret };
-        if (!pickupTime || !returnTime) return supabase.rpc('is_car_available', dates);
-        const result = await supabase.rpc('is_car_available', { ...dates, p_pickup_time: pickupTime, p_return_time: returnTime });
+        if (!pickupTime || !returnTime) return rpc('is_car_available', dates);
+        const result = await rpc('is_car_available', { ...dates, p_pickup_time: pickupTime, p_return_time: returnTime });
         // Baza još bez provere po vremenu (schema.sql nije pokrenut) — samo datumi.
-        return result.error?.code === 'PGRST202' ? supabase.rpc('is_car_available', dates) : result;
+        return result.error?.code === 'PGRST202' ? rpc('is_car_available', dates) : result;
       };
       const results = await Promise.all(ids.map(checkCar));
       if (cancelled) return;

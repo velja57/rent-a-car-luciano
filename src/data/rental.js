@@ -15,7 +15,7 @@ export const VIBER_HREF = `viber://chat?number=%2B${WHATSAPP_NUMBER}`;
 // menja se samo ovde.
 export const INSTAGRAM_URL = 'https://www.instagram.com/luciano_tehnicki_pregled/';
 
-// Radno vreme (isto kao u footeru): radnim danima 08–16h, po beogradskom vremenu.
+// Radno vreme telefona (isto kao u footeru): radnim danima 08–16h, po beogradskom vremenu.
 // Koristi se za oznaku "Sada smo dostupni" uz dugme za poziv.
 export const WORKING_HOURS = { weekdays: [1, 2, 3, 4, 5], from: 8, to: 16, timeZone: 'Europe/Belgrade' };
 
@@ -40,12 +40,13 @@ export const MAX_ONLINE_DAYS = 30;
 // dogovaraju telefonom). Isto ograničenje proverava i baza (create_reservation).
 export const MAX_ADVANCE_MONTHS = 12;
 
-// Preuzimanje i vraćanje preko sajta: radnim danima (pon–pet) od 8 do 20 h, na
+// Preuzimanje i vraćanje preko sajta: svakog dana (i vikendom) od 8 do 20 h, na
 // pola sata; drugi termini se dogovaraju telefonom. Ista pravila primenjuje baza
 // (supabase/schema.sql): dan najma je 24 h od preuzimanja, vraćanje do 59 min
 // kasnije se ne računa, a između dva najma istog vozila su 2 h za pripremu.
 export const RENTAL_HOURS = {
-  weekdays: [1, 2, 3, 4, 5],
+  // 1 = ponedeljak … 7 = nedelja. Dan koji ovde nije naveden kalendar ne nudi.
+  weekdays: [1, 2, 3, 4, 5, 6, 7],
   from: '08:00',
   to: '20:00',
   stepMinutes: 30,

@@ -514,12 +514,11 @@ begin
     return jsonb_build_object('success', false, 'reason', 'invalid_dates');
   end if;
 
-  -- Vreme preko sajta je obavezno: radnim danima (pon–pet) od 08 do 20 h i ne u
+  -- Vreme preko sajta je obavezno: svakog dana (i vikendom) od 08 do 20 h i ne u
   -- prošlosti. Drugi termini se dogovaraju telefonom i unose u adminu. (Bez
   -- vremena bi rezervacija zauzela cele dane i zaobišla ova pravila — forma na
   -- sajtu vreme uvek šalje.)
   if p_pickup_time is null or p_return_time is null
-    or extract(isodow from p_pickup) > 5 or extract(isodow from p_return) > 5
     or p_pickup_time < time '08:00' or p_pickup_time > time '20:00'
     or p_return_time < time '08:00' or p_return_time > time '20:00'
     or p_pickup + p_pickup_time < now() at time zone 'Europe/Belgrade'

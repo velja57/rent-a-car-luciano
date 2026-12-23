@@ -172,6 +172,60 @@
   box-shadow: 0 0 0 3px var(--color-highlight-soft);
 }
 
+/* Telefon: menjač, gorivo i sortiranje su iza jednog dugmeta. */
+.fleet-filters__toggle {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .fleet-filters__toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+    background: var(--color-field);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .fleet-filters__toggle::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 0 auto;
+    border-right: 2px solid var(--color-text-muted);
+    border-bottom: 2px solid var(--color-text-muted);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.2s ease;
+  }
+
+  .fleet-filters__toggle[aria-expanded='true']::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  .fleet-filters__count {
+    min-width: 20px;
+    padding: 2px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 16px;
+    text-align: center;
+    color: var(--color-accent-contrast);
+    background: var(--color-accent);
+    border-radius: 999px;
+  }
+
+  .fleet-filters .fleet-filters__selects:not(.fleet-filters__selects--open) {
+    display: none;
+  }
+}
+
 /* Rezultati */
 .fleet-results {
   margin: 22px 0 22px;
@@ -438,8 +492,8 @@
 @media (max-width: 700px) {
   .fleet-row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    padding: 22px 18px;
+    gap: 10px;
+    padding: 20px 18px;
   }
 
   .fleet-row__info {
@@ -462,14 +516,22 @@
     margin: 4px 0 0;
   }
 
+  /* Oznake su gore desno, u visini marke, da red bude kraći. */
+  .fleet-row {
+    position: relative;
+  }
+
   .fleet-row__tags {
-    order: 3;
+    position: absolute;
+    top: 24px;
+    right: 18px;
     margin: 0;
   }
 
   .fleet-row__side {
     order: 4;
     display: block;
+    margin-top: 8px;
   }
 
   .fleet-row__side .fleet-card__price-label {
@@ -618,12 +680,50 @@
 
 @media (max-width: 600px) {
   .fleet-page {
-    padding-top: 110px;
+    padding-top: 92px;
+  }
+
+  /* Broj vozila već piše iznad spiska. */
+  .fleet-page .fleet__eyebrow {
+    display: none;
+  }
+
+  .fleet-page .fleet__title {
+    margin-top: 0;
+  }
+
+  .fleet-page .fleet__head {
+    margin-bottom: 24px;
   }
 
   .fleet-search {
     padding: 18px;
-    gap: 22px;
+    gap: 18px;
+  }
+
+  /* Osnovna cena (bez popusta) ovde nije potrebna: četiri popusta staju u dva reda. */
+  .fleet-search .discount-ladder__step:first-child {
+    display: none;
+  }
+
+  .fleet-search .discount-ladder__step {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 12px 12px;
+  }
+
+  .fleet-search .discount-ladder__days {
+    letter-spacing: 0.02em;
+  }
+
+  .fleet-search .discount-ladder__value {
+    font-size: 15px;
+  }
+
+  .fleet-filters {
+    margin-top: 24px;
+    gap: 12px;
   }
 
   .fleet-filters__chips {

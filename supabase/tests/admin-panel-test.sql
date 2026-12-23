@@ -962,7 +962,7 @@ begin
 
   -- =========================================================================
   -- 13. Vreme preuzimanja i vraćanja (dan = 24 h + 59 min, 2 h pripreme,
-  --     preko sajta radnim danima 08–20). 7.3.2095 je ponedeljak.
+  --     preko sajta svakog dana 08–20). 7.3.2095 je ponedeljak.
   -- =========================================================================
   insert into price_list (car_id, price_per_day) values ('test-vozilo-vreme', 40)
   on conflict (car_id) do update set price_per_day = 40;
@@ -1000,17 +1000,20 @@ begin
   ok := ok and (res ->> 'success')::boolean;
   total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('isti auto ponovo istog dana: najranije 2 h posle vraćanja [%s]', res)); end if;
 
-  -- Preko sajta samo radnim danima 08–20 i ne u prošlosti.
+  -- Preko sajta svakog dana (i vikendom) 08–20 i ne u prošlosti.
   res := create_reservation('test-vozilo-vreme', 'TEST vreme', 'TEST Vikend', 'vikend@example.com', '066 100 0003', '1990-01-01',
-    w_mon + 5, w_mon + 7, 'TEST', null, 'sr', null, null, null, '10:00', '10:00');
-  ok := res ->> 'reason' = 'invalid_time';
+    w_mon + 5, w_mon + 6, 'TEST', null, 'sr', null, null, null, '10:00', '10:00');
+  ok := (res ->> 'success')::boolean;
+  reset role;
+  delete from reservations where id = (res ->> 'id')::uuid;
+  set local role anon;
   res := create_reservation('test-vozilo-vreme', 'TEST vreme', 'TEST Kasno', 'kasno@example.com', '066 100 0004', '1990-01-01',
     w_mon + 8, w_mon + 9, 'TEST', null, 'sr', null, null, null, '20:30', '10:00');
   ok := ok and res ->> 'reason' = 'invalid_time';
   res := create_reservation('test-vozilo-vreme', 'TEST vreme', 'TEST Prošlost', 'proslost@example.com', '066 100 0005', '1990-01-01',
     '2020-03-02', '2020-03-04', 'TEST', null, 'sr', null, null, null, '10:00', '10:00');
   ok := ok and res ->> 'reason' = 'invalid_time';
-  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('sajt: vreme samo radnim danima 08–20 i ne u prošlosti [%s]', res)); end if;
+  total := total + 1; if ok then passed := passed + 1; else failed := array_append(failed, format('sajt: vreme svakog dana 08–20 i ne u prošlosti [%s]', res)); end if;
 
   -- V1 i V2 se premeštaju na 7.-9.3. i 9.-10.3.2095 (vreme ostaje isto).
   reset role;

@@ -1,11 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import CallNotice from '../components/CallNotice';
+import CheckIcon from '../components/CheckIcon';
 import DateRangeFields from '../components/DateRangeFields';
 import DiscountLadder from '../components/DiscountLadder';
 import FleetCard from '../components/FleetCard';
 import ReservationModal from '../components/ReservationModal';
 import ResponseTime from '../components/ResponseTime';
+import VehicleBar from '../components/VehicleBar';
 import VehicleGallery from '../components/VehicleGallery';
 import { fleet } from '../data/fleet';
 import { PHONE_DISPLAY, PHONE_HREF } from '../data/rental';
@@ -60,6 +62,7 @@ function VehicleDetails({ rawCar }) {
   const [reservationCar, setReservationCar] = useState(null);
   // Dugme koje je otvorilo formu — fokus mu se vraća kad se forma zatvori.
   const triggerRef = useRef(null);
+  const ctaRef = useRef(null);
   const openReservation = (target, trigger) => {
     triggerRef.current = trigger;
     setReservationCar(target);
@@ -120,7 +123,13 @@ function VehicleDetails({ rawCar }) {
             <div className="vehicle-panel__badges">
               {car.recommended && <span className="vehicle-badge vehicle-badge--recommended">{t.common.recommended}</span>}
               <span className={`vehicle-badge${car.deposit ? '' : ' vehicle-badge--ok'}`}>
-                {car.deposit ? t.common.deposit(depositText) : `✓ ${t.common.noDeposit}`}
+                {car.deposit ? (
+                  t.common.deposit(depositText)
+                ) : (
+                  <>
+                    <CheckIcon /> {t.common.noDeposit}
+                  </>
+                )}
               </span>
               <span className="vehicle-badge">{t.common.unlimitedMileage}</span>
             </div>
@@ -176,6 +185,7 @@ function VehicleDetails({ rawCar }) {
             )}
 
             <button
+              ref={ctaRef}
               type="button"
               className="car-form__cta vehicle-panel__cta"
               disabled={unavailable}
@@ -264,12 +274,10 @@ function VehicleDetails({ rawCar }) {
         <section className="vehicle-section">
           <h2 className="vehicle-section__title">{v.similar}</h2>
           <ul className="fleet__grid vehicle-similar">
-            {similar.map((c, i) => (
+            {similar.map((c) => (
               <FleetCard
                 key={c.id}
                 car={c}
-                index={i}
-                total={similar.length}
                 dates={{ pickup, ret, pickupTime, returnTime, days }}
                 onReserve={openReservation}
               />
@@ -277,6 +285,14 @@ function VehicleDetails({ rawCar }) {
           </ul>
         </section>
       </div>
+
+      <VehicleBar
+        ctaRef={ctaRef}
+        label={period ? v.totalFor(days, t.days(days)) : t.card.from}
+        price={period ? formatEur(period.total, lang) : `${formatEur(lowestRate(car), lang)} ${t.common.perDay}`}
+        disabled={unavailable}
+        onReserve={(trigger) => openReservation(rawCar, trigger)}
+      />
 
       {reservationCar && (
         <ReservationModal

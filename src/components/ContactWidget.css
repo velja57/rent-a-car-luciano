@@ -21,6 +21,11 @@
   list-style: none;
 }
 
+/* Dugme koje otvara ikonice postoji samo na telefonu (dole). */
+.contact-widget__toggle {
+  display: none;
+}
+
 /* Lagano lebdenje: isti ritam, malo pomeren početak, pa se ikonice kreću kao
    talas, a razmak između njih ostaje ujednačen. */
 .contact-widget__item {
@@ -246,16 +251,60 @@
   }
 }
 
+/* Iznad trake "Rezerviši" na stranici vozila (VehicleBar). */
+@media (max-width: 1000px) {
+  body:has(.vehicle-bar) .contact-widget {
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 640px) {
   .contact-widget {
-    --size: 46px;
-    right: calc(8px + env(safe-area-inset-right, 0px));
+    --size: 48px;
+    right: calc(12px + env(safe-area-inset-right, 0px));
     /* Iznad oba centrirana reda na dnu footera. */
     bottom: calc(78px + env(safe-area-inset-bottom, 0px));
   }
 
+  .contact-widget__toggle {
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+    color: var(--color-accent-contrast);
+    background: var(--color-accent);
+    border: 3px solid var(--color-surface-solid);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--color-border-strong), 0 8px 22px rgba(1, 3, 10, 0.5);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .contact-widget__toggle svg {
+    width: 22px;
+    height: 22px;
+  }
+
   .contact-widget__list {
     gap: 12px;
+    margin-bottom: 12px;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.25s;
+  }
+
+  .contact-widget--open .contact-widget__list {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  /* Skrivene ikonice ne smeju da hvataju dodire iznad dugmeta. */
+  .contact-widget:not(.contact-widget--open) .contact-widget__link {
+    pointer-events: none;
   }
 }
 
